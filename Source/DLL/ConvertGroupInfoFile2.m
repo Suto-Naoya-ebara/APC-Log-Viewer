@@ -1,0 +1,161 @@
+function [Err, Warn, ConvertedFlg] = ConvertGroupInfoFile2(TableNumber, ConfirmationFlag)
+
+    strDate = datestr(now,'yyyymmddHHMMSSFFF');
+    ConvertedFlg = true;
+    [ Err, Warn, GroupInfoFileName ] = GetGroupInfoFileName( TableNumber );
+    if Err~=0 || Warn~=0 || exist(GroupInfoFileName, 'file')==0
+        return 
+    end
+    
+    data = load(GroupInfoFileName);
+    if ~isfield(data, 'GroupInfo')
+        Err = 1;
+        return
+    end
+    
+    [ DefaultGroupInfo ] = GetDefaultGroupInfo( );
+    GroupInfoFieldName = fieldnames(DefaultGroupInfo);
+    NumGroupInfoField = numel(GroupInfoFieldName);
+    
+%     if all(isfield(data.GroupInfo, GroupInfoFieldName))
+%         %%%PadlifeModel 膨大対策
+%         if CheckGroupInfoFieldName('PadLifeModel','PadLifeModelPath',TableNumber)>0
+%            return 
+%         end
+%         %%%PadlifeModel 膨大対策
+%     end
+    
+    if nargin >= 2 && ConfirmationFlag == 1
+        %selection = questdlg(['Group Information File of Table' TableNo2Str(TableNumber) ' is old version. Do you convert it to new format?'], 'Confirmation', 'Convert', 'Cancel', 'Convert');
+        msg = sprintf(['Table %s: Check Group Information File?\n' ...
+                   '\n' ...
+                   '* This may take a while.\n' ...
+                   '* Please make sure AirbagPressureAPC is not running.'], ...
+                   TableNo2Str(TableNumber));
+    selection = questdlg(msg, 'Confirmation', 'Yes', 'No', 'Yes');
+        if strcmp(selection, 'No')
+            ConvertedFlg = false;
+            return
+        end
+    end
+    
+    movefile(GroupInfoFileName, [GroupInfoFileName(1:end-4) '_BU' strDate '.mat']) 
+    
+    [ Err, Warn ] = CreateGroupInfoFile( TableNumber, numel(data.GroupInfo));
+    if Err~=0 || Warn~=0
+        return
+    end
+    
+    blankdata = load(GroupInfoFileName,'GroupInfo');
+    % Get default values
+    DefaultAlarmCondi = GetDefaultAlarmCondi();
+    DefaultGatingCondi = GetDefaultGatingCondi();
+    
+    % Create waitbar
+    h = waitbar(0, 'Start Processing');
+    set(h, 'WindowStyle', 'modal','Name', ['Table ' TableNo2Str(TableNumber) ' Progress']);
+    
+    for iGroup = numel(data.GroupInfo):-1:1
+        % Skip if GroupName is empty
+        if isempty(data.GroupInfo(iGroup).GroupName)
+            continue;
+        end
+        
+        % Check handle is valid
+        if ~ishandle(h)
+            break;
+        end
+        % Update waitbar
+        waitbar(0.8*(1-iGroup/ numel(data.GroupInfo)), h, sprintf('Processing... %d groups left', iGroup));
+        drawnow;
+
+
+        for i_field = 1:NumGroupInfoField
+            fieldName = GroupInfoFieldName{i_field};
+            % Skip if field not exist
+            if ~isfield(data.GroupInfo(iGroup), fieldName)
+                continue;
+            end
+            try
+                %%%PadlifeModel 膨大対策
+                if strcmp(fieldName, 'PadLifeModel')
+                    if isstruct(data.GroupInfo(iGroup).PadLifeModel)&&...
+                        ~isfield(data.GroupInfo(iGroup).PadLifeModel,'PadLifeModelPath')
+                        PadLifeModelFolder=[WorkFolder GetGroupInfoDetailFolder('PadLifeModel',TableNumber)];
+                        if ~exist(PadLifeModelFolder,'dir')
+                            mkdir(PadLifeModelFolder);
+                        end
+                        tempGroupName=data.GroupInfo(iGroup).GroupName;
+                        tempPadLifeModel = data.GroupInfo(iGroup).PadLifeModel;
+                        tempPadLifeModel.PadLifeModelPath = [PadLifeModelFolder tempGroupName '.mat'];
+                        save(tempPadLifeModel.PadLifeModelPath,'-struct','tempPadLifeModel');
+                        data.GroupInfo(iGroup).PadLifeModel = struct('PadLifeModelPath', tempPadLifeModel.PadLifeModelPath);
+                    end
+                end
+                %%%PadlifeModel 膨大対策        
+                if strcmp(fieldName, 'AlarmCondi')
+                    blankdata.GroupInfo(iGroup).(fieldName) = MergeCondi(data.GroupInfo(iGroup).(fieldName), DefaultAlarmCondi);
+                elseif strcmp(fieldName, 'GatingCondi')
+                    blankdata.GroupInfo(iGroup).(fieldName) = MergeCondi(data.GroupInfo(iGroup).(fieldName), DefaultGatingCondi);
+                else
+                    blankdata.GroupInfo(iGroup).(fieldName) = data.GroupInfo(iGroup).(fieldName);
+                end
+            catch
+                continue;
+            end
+        end
+    end
+    
+    
+    GroupInfo = blankdata.GroupInfo;
+    CreatedTime = data.CreatedTime;
+    UpdatedTime = data.UpdatedTime;
+    
+    waitbar(0.9, h, 'Data Saving');
+    drawnow;
+    save(GroupInfoFileName, 'CreatedTime', 'UpdatedTime','GroupInfo', '-append');
+
+    waitbar(0.95, h, 'Data Checking');
+    drawnow;
+    if isequal(GroupInfo, data.GroupInfo)
+        delete([GroupInfoFileName(1:end-4) '_BU' strDate '.mat']);
+    end
+    
+    % Close waitbar safely
+    if ishandle(h)
+        delete(h);
+    end
+end
+
+function [TableStr] = TableNo2Str(TableNo)
+    switch TableNo
+        case 1
+            TableStr = 'A';
+        case 2
+            TableStr = 'B';
+        case 3
+            TableStr = 'C';
+        case 4
+            TableStr = 'D';    
+    end
+end
+
+
+function outStruct = MergeCondi(srcStruct, defaultStruct)
+% Merge source struct with default values
+% MATLAB 2007b compatible
+
+    if isempty(srcStruct)
+        outStruct = [];
+        return;
+    end
+
+    % Start with default
+    outStruct = defaultStruct;
+
+    % Overwrite with existing fields
+    existFields = fieldnames(srcStruct);
+    for i = 1:length(existFields)
+        outStruct.(existFields{i}) = srcStruct.(existFields{i});
+    end
+end

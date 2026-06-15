@@ -1,0 +1,3 @@
+addpath(genpath('.\Source\DLL'));
+mcc -g -W 'lib:Mat2020b_AirbagPressureAPC,version=1.0.24.0' -T link:lib -d Lib_2020b_64bit ...
+    SetWorkFolder.m InitializeData.m StoreData.m DeleteData.m FeedbackPressure2.m JudgeGating.m MatDllVersion.rc

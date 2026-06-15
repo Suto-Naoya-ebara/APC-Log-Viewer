@@ -1,0 +1,286 @@
+#
+# An unexpected error has been detected by Java Runtime Environment:
+#
+#  EXCEPTION_ACCESS_VIOLATION (0xc0000005) at pc=0x0000000011a85110, pid=5588, tid=20184
+#
+# Java VM: Java HotSpot(TM) 64-Bit Server VM (1.6.0-b105 mixed mode)
+# Problematic frame:
+# C  [awt.dll+0x185110]
+#
+# If you would like to submit a bug report, please visit:
+#   http://java.sun.com/webapps/bugreport/crash.jsp
+#
+
+---------------  T H R E A D  ---------------
+
+Current thread (0x000000003388e800):  JavaThread "AWT-EventQueue-0" [_thread_in_native, id=20184]
+
+siginfo: ExceptionCode=0xc0000005, reading address 0xffffffffffffffff
+
+Registers:
+EAX=0x80000612eed65b2d, EBX=0x0000000000000001, ECX=0x00000000347b01e0, EDX=0x0000000011475800
+ESP=0x0000000033fce600, EBP=0x0000000033884600, ESI=0x000000003388e990, EDI=0x0000000000000000
+EIP=0x0000000011a85110, EFLAGS=0x0000000000010206
+
+Top of Stack: (sp=0x0000000033fce600)
+0x0000000033fce600:   000000003388e800 0000000000000000
+0x0000000033fce610:   0000000033fce750 0000000015dbedc0
+0x0000000033fce620:   0000000000000001 0000000011a86dd3
+0x0000000033fce630:   0000000000000001 0000000033884600
+0x0000000033fce640:   000000003388e990 0000000000000000
+0x0000000033fce650:   0000000011475800 00000000169e3d80
+0x0000000033fce660:   0000000000000004 00000000152cd810
+0x0000000033fce670:   0000000000000000 0000000000000000
+0x0000000033fce680:   0000000000000001 0000000000000102
+0x0000000033fce690:   00000000122a308e 0000000000000001
+0x0000000033fce6a0:   0000000033fce728 00000000122afc24
+0x0000000033fce6b0:   0000000000000000 00000000269bebe8
+0x0000000033fce6c0:   0000000000000000 0000000015dbedc0
+0x0000000033fce6d0:   0000000000000001 0000000000000000
+0x0000000033fce6e0:   0000000033fce6d0 0000000033fce6e8
+0x0000000033fce6f0:   0000000000000000 0000000033fce750 
+
+Instructions: (pc=0x0000000011a85110)
+0x0000000011a85100:   e8 5b 72 f9 ff 48 8b 0d 04 9a 08 00 48 8b 04 d8
+0x0000000011a85110:   48 8b 58 30 e8 67 72 f9 ff 48 8b c3 48 83 c4 20 
+
+
+Stack: [0x0000000033f50000,0x0000000033fd0000),  sp=0x0000000033fce600,  free space=505k
+Native frames: (J=compiled Java code, j=interpreted, Vv=VM code, C=native code)
+C  [awt.dll+0x185110]
+
+Java frames: (J=compiled Java code, j=interpreted, Vv=VM code)
+j  sun.awt.Win32GraphicsConfig.getBounds(I)Ljava/awt/Rectangle;+0
+j  sun.awt.Win32GraphicsConfig.getBounds()Ljava/awt/Rectangle;+8
+j  com.mathworks.mwswing.MJUtilities.getVirtualScreenBounds()Ljava/awt/Rectangle;+72
+j  com.mathworks.widgets.tokenmatch.TokenMatchPopup.outOfScreenBounds(Ljava/awt/Rectangle;ZZ)Z+0
+j  com.mathworks.widgets.tokenmatch.TokenMatchPopup.startTimerAndShowPopupIfNecessary(Ljavax/swing/text/JTextComponent;[IZILcom/mathworks/widgets/tokenmatch/TokenMatchPopup$TokenMatchListener;Lcom/mathworks/widgets/tokenmatch/TokenMatchPopup$Language;)V+380
+j  com.mathworks.widgets.text.MWCaret$DelimiterMatchingImpl.startTimerAndShowPopupIfNecessary(Ljavax/swing/text/JTextComponent;[IZILcom/mathworks/widgets/tokenmatch/TokenMatchPopup$TokenMatchListener;Lcom/mathworks/widgets/tokenmatch/TokenMatchPopup$Language;)V+12
+j  com.mathworks.widgets.text.MWCaret.doTokenMatchPopup([IZI)V+59
+j  com.mathworks.widgets.text.MWCaret.drawNewMarks(ZZ[II)V+76
+j  com.mathworks.widgets.text.MWCaret.updateMatchBrace(ZI)V+348
+j  com.mathworks.widgets.text.MWKit.doBraceMatch(Ljavax/swing/text/JTextComponent;Z)V+60
+j  com.mathworks.widgets.text.MWKit.access$400(Ljavax/swing/text/JTextComponent;Z)V+2
+j  com.mathworks.widgets.text.MWKit$MWUpAction.actionPerformed(Ljava/awt/event/ActionEvent;Ljavax/swing/text/JTextComponent;)V+8
+j  org.netbeans.editor.BaseAction.actionPerformed(Ljava/awt/event/ActionEvent;)V+64
+j  javax.swing.SwingUtilities.notifyAction(Ljavax/swing/Action;Ljavax/swing/KeyStroke;Ljava/awt/event/KeyEvent;Ljava/lang/Object;I)Z+132
+J  javax.swing.JComponent.processKeyBinding(Ljavax/swing/KeyStroke;Ljava/awt/event/KeyEvent;IZ)Z
+j  javax.swing.JComponent.processKeyBindings(Ljava/awt/event/KeyEvent;Z)Z+56
+j  javax.swing.JComponent.processKeyEvent(Ljava/awt/event/KeyEvent;)V+51
+j  com.mathworks.widgets.SyntaxTextPaneBase.processKeyEvent(Ljava/awt/event/KeyEvent;)V+88
+J  java.awt.Container.processEvent(Ljava/awt/AWTEvent;)V
+J  java.awt.Component.dispatchEventImpl(Ljava/awt/AWTEvent;)V
+J  java.awt.Container.dispatchEventImpl(Ljava/awt/AWTEvent;)V
+j  java.awt.Component.dispatchEvent(Ljava/awt/AWTEvent;)V+2
+j  java.awt.KeyboardFocusManager.redispatchEvent(Ljava/awt/Component;Ljava/awt/AWTEvent;)V+7
+j  java.awt.DefaultKeyboardFocusManager.dispatchKeyEvent(Ljava/awt/event/KeyEvent;)Z+70
+j  java.awt.DefaultKeyboardFocusManager.preDispatchKeyEvent(Ljava/awt/event/KeyEvent;)Z+140
+j  java.awt.DefaultKeyboardFocusManager.typeAheadAssertions(Ljava/awt/Component;Ljava/awt/AWTEvent;)Z+157
+J  java.awt.DefaultKeyboardFocusManager.dispatchEvent(Ljava/awt/AWTEvent;)Z
+J  java.awt.Component.dispatchEventImpl(Ljava/awt/AWTEvent;)V
+J  java.awt.Container.dispatchEventImpl(Ljava/awt/AWTEvent;)V
+J  java.awt.Window.dispatchEventImpl(Ljava/awt/AWTEvent;)V
+J  java.awt.EventDispatchThread.pumpOneEventForFilters(I)Z
+J  java.awt.EventDispatchThread.pumpEventsForFilter(ILjava/awt/Conditional;Ljava/awt/EventFilter;)V
+j  java.awt.EventDispatchThread.pumpEventsForHierarchy(ILjava/awt/Conditional;Ljava/awt/Component;)V+11
+j  java.awt.EventDispatchThread.pumpEvents(ILjava/awt/Conditional;)V+4
+j  java.awt.EventDispatchThread.pumpEvents(Ljava/awt/Conditional;)V+3
+j  java.awt.EventDispatchThread.run()V+9
+v  ~StubRoutines::call_stub
+
+---------------  P R O C E S S  ---------------
+
+Java Threads: ( => current thread )
+  0x00000000343cc400 JavaThread "Thread-70" [_thread_blocked, id=18296]
+  0x00000000343ce800 JavaThread "Thread-65" [_thread_blocked, id=20628]
+  0x00000000343cb400 JavaThread "Timer-17" [_thread_blocked, id=8760]
+  0x0000000034053c00 JavaThread "Active Reference Queue Daemon" daemon [_thread_blocked, id=11548]
+  0x0000000034052c00 JavaThread "Timer-8" daemon [_thread_blocked, id=8004]
+  0x0000000034051000 JavaThread "Prefs Updater" [_thread_blocked, id=21236]
+  0x0000000034051800 JavaThread "Timer-2" daemon [_thread_blocked, id=21092]
+  0x0000000033c17c00 JavaThread "TimerQueue" daemon [_thread_blocked, id=16152]
+=>0x000000003388e800 JavaThread "AWT-EventQueue-0" [_thread_in_native, id=20184]
+  0x000000003381a000 JavaThread "AWT-Windows" daemon [_thread_in_native, id=19636]
+  0x0000000033819c00 JavaThread "AWT-Shutdown" [_thread_blocked, id=20284]
+  0x0000000033819400 JavaThread "Java2D Disposer" daemon [_thread_blocked, id=5572]
+  0x00000000113e2800 JavaThread "Timer-0" [_thread_blocked, id=20420]
+  0x0000000011191c00 JavaThread "Low Memory Detector" daemon [_thread_blocked, id=14636]
+  0x000000001118b800 JavaThread "CompilerThread1" daemon [_thread_blocked, id=13124]
+  0x000000001118b000 JavaThread "CompilerThread0" daemon [_thread_blocked, id=7656]
+  0x000000001118a800 JavaThread "Attach Listener" daemon [_thread_blocked, id=21276]
+  0x0000000011189c00 JavaThread "Signal Dispatcher" daemon [_thread_blocked, id=20744]
+  0x000000001115d400 JavaThread "Finalizer" daemon [_thread_blocked, id=9896]
+  0x000000001115b800 JavaThread "Reference Handler" daemon [_thread_blocked, id=9252]
+  0x00000000080bb800 JavaThread "main" [_thread_in_native, id=21460]
+
+Other Threads:
+  0x0000000011156800 VMThread [id=9624]
+  0x0000000011193800 WatcherThread [id=620]
+
+VM state:not at safepoint (normal execution)
+
+VM Mutex/Monitor currently owned by a thread: None
+
+Heap
+ PSYoungGen      total 35776K, used 5543K [0x00000000265a0000, 0x0000000029160000, 0x00000000296a0000)
+  eden space 28288K, 15% used [0x00000000265a0000,0x00000000269d5858,0x0000000028140000)
+  from space 7488K, 16% used [0x0000000028a10000,0x0000000028b445e8,0x0000000029160000)
+  to   space 8256K, 0% used [0x0000000028140000,0x0000000028140000,0x0000000028950000)
+ PSOldGen        total 150528K, used 135464K [0x000000001d2a0000, 0x00000000265a0000, 0x00000000265a0000)
+  object space 150528K, 89% used [0x000000001d2a0000,0x00000000256ea0d0,0x00000000265a0000)
+ PSPermGen       total 52416K, used 43016K [0x00000000152a0000, 0x00000000185d0000, 0x000000001d2a0000)
+  object space 52416K, 82% used [0x00000000152a0000,0x0000000017ca20e0,0x00000000185d0000)
+
+Dynamic libraries:
+0x0000000140000000 - 0x00000001400ed000 	C:\Program Files\MATLAB\R2007b\bin\win64\MATLAB.exe
+0x00007ffac05d0000 - 0x00007ffac07c8000 	C:\Windows\SYSTEM32\ntdll.dll
+0x00007ffabd960000 - 0x00007ffabda61000 	C:\Windows\system32\hmpalert.dll
+0x00007ffac0120000 - 0x00007ffac01df000 	C:\Windows\System32\KERNEL32.dll
+0x00007ffabde50000 - 0x00007ffabe122000 	C:\Windows\System32\KERNELBASE.dll
+0x00007ffaafd20000 - 0x00007ffaafdb1000 	C:\Windows\SYSTEM32\apphelp.dll
+0x0000000180000000 - 0x00000001801fb000 	C:\Program Files\MATLAB\R2007b\bin\win64\libmwservices.dll
+0x00007ffabeb60000 - 0x00007ffabec0e000 	C:\Windows\System32\ADVAPI32.dll
+0x00007ffac0080000 - 0x00007ffac011e000 	C:\Windows\System32\msvcrt.dll
+0x00007ffabfd50000 - 0x00007ffabfdec000 	C:\Windows\System32\sechost.dll
+0x00007ffac01e0000 - 0x00007ffac0305000 	C:\Windows\System32\RPCRT4.dll
+0x00007ffabfdf0000 - 0x00007ffabfeca000 	C:\Windows\System32\comdlg32.dll
+0x00007ffabe800000 - 0x00007ffabeb55000 	C:\Windows\System32\combase.dll
+0x00007ffabe1a0000 - 0x00007ffabe2a0000 	C:\Windows\System32\ucrtbase.dll
+0x00007ffabf240000 - 0x00007ffabf2ed000 	C:\Windows\System32\shcore.dll
+0x00007ffabfed0000 - 0x00007ffac0071000 	C:\Windows\System32\USER32.dll
+0x00007ffabde20000 - 0x00007ffabde42000 	C:\Windows\System32\win32u.dll
+0x00007ffabfd20000 - 0x00007ffabfd4b000 	C:\Windows\System32\GDI32.dll
+0x00007ffabdd10000 - 0x00007ffabde1f000 	C:\Windows\System32\gdi32full.dll
+0x00007ffabe3e0000 - 0x00007ffabe47d000 	C:\Windows\System32\msvcp_win.dll
+0x00007ffabfc50000 - 0x00007ffabfca5000 	C:\Windows\System32\SHLWAPI.dll
+0x00007ffabf2f0000 - 0x00007ffabfa34000 	C:\Windows\System32\SHELL32.dll
+0x00007ffabfbe0000 - 0x00007ffabfc4b000 	C:\Windows\System32\WS2_32.dll
+0x0000000001a80000 - 0x0000000001e85000 	C:\Program Files\MATLAB\R2007b\bin\win64\libut.dll
+0x00007ffac0570000 - 0x00007ffac058d000 	C:\Windows\System32\imagehlp.dll
+0x00007ffabfa40000 - 0x00007ffabfa48000 	C:\Windows\System32\PSAPI.DLL
+0x0000000001550000 - 0x000000000159f000 	C:\Program Files\MATLAB\R2007b\bin\win64\mcr.dll
+0x00007ffabfab0000 - 0x00007ffabfbda000 	C:\Windows\System32\ole32.dll
+0x0000000055a70000 - 0x0000000055b39000 	C:\Windows\WinSxS\amd64_microsoft.vc80.crt_1fc8b3b9a1e18e3b_8.0.50727.9672_none_88e266cb2fac7c0d\MSVCR80.dll
+0x00000000015a0000 - 0x00000000015ff000 	C:\Program Files\MATLAB\R2007b\bin\win64\libmwmathutil.dll
+0x0000000001870000 - 0x00000000018db000 	C:\Program Files\MATLAB\R2007b\bin\win64\libmx.dll
+0x0000000001600000 - 0x0000000001654000 	C:\Program Files\MATLAB\R2007b\bin\win64\mpath.dll
+0x00007ffa97b20000 - 0x00007ffa97bd0000 	C:\Windows\WinSxS\amd64_microsoft.windows.common-controls_6595b64144ccf1df_5.82.19041.1110_none_792d1c772443f647\COMCTL32.dll
+0x00007ffaa25f0000 - 0x00007ffaa2609000 	C:\Windows\SYSTEM32\NETAPI32.dll
+0x0000000055540000 - 0x0000000055649000 	C:\Windows\WinSxS\amd64_microsoft.vc80.crt_1fc8b3b9a1e18e3b_8.0.50727.9672_none_88e266cb2fac7c0d\MSVCP80.dll
+0x0000000012000000 - 0x0000000012292000 	C:\Program Files\MATLAB\R2007b\bin\win64\xerces-c_2_7.dll
+0x000000004a900000 - 0x000000004aa12000 	C:\Program Files\MATLAB\R2007b\bin\win64\icuin36.dll
+0x0000000001e90000 - 0x0000000001fb0000 	C:\Program Files\MATLAB\R2007b\bin\win64\icuuc36.dll
+0x000000004ab00000 - 0x000000004ab11000 	C:\Program Files\MATLAB\R2007b\bin\win64\icuio36.dll
+0x0000000001930000 - 0x000000000194e000 	C:\Program Files\MATLAB\R2007b\bin\win64\bridge.dll
+0x0000000001fb0000 - 0x000000000201b000 	C:\Program Files\MATLAB\R2007b\bin\win64\comcli.dll
+0x00007ffabe730000 - 0x00007ffabe7fd000 	C:\Windows\System32\OLEAUT32.dll
+0x0000000002020000 - 0x0000000002230000 	C:\Program Files\MATLAB\R2007b\bin\win64\hg.dll
+0x0000000002230000 - 0x0000000002240000 	C:\Program Files\MATLAB\R2007b\bin\win64\iqm.dll
+0x0000000002250000 - 0x00000000022a2000 	C:\Program Files\MATLAB\R2007b\bin\win64\jmi.dll
+0x00000000022c0000 - 0x00000000022d1000 	C:\Program Files\MATLAB\R2007b\bin\win64\libmex.dll
+0x00000000022f0000 - 0x0000000002406000 	C:\Program Files\MATLAB\R2007b\bin\win64\libmwgui.dll
+0x0000000002420000 - 0x00000000024a4000 	C:\Program Files\MATLAB\R2007b\bin\win64\m_dispatcher.dll
+0x00000000024c0000 - 0x0000000002cee000 	C:\Program Files\MATLAB\R2007b\bin\win64\m_interpreter.dll
+0x0000000002d00000 - 0x0000000002eb6000 	C:\Program Files\MATLAB\R2007b\bin\win64\mcos.dll
+0x0000000002ed0000 - 0x0000000002ede000 	C:\Program Files\MATLAB\R2007b\bin\win64\mlautoregister.dll
+0x0000000002ef0000 - 0x0000000002f07000 	C:\Program Files\MATLAB\R2007b\bin\win64\mwoles05.DLL
+0x0000000002f20000 - 0x0000000002faf000 	C:\Program Files\MATLAB\R2007b\bin\win64\udd_mi.dll
+0x0000000002fc0000 - 0x000000000306f000 	C:\Program Files\MATLAB\R2007b\bin\win64\uiw.dll
+0x0000000010000000 - 0x0000000010017000 	C:\Program Files\MATLAB\R2007b\bin\win64\zlib1.dll
+0x0000000003080000 - 0x0000000003083000 	C:\Program Files\MATLAB\R2007b\bin\win64\icudt36.dll
+0x00000000030a0000 - 0x0000000003160000 	C:\Program Files\MATLAB\R2007b\bin\win64\udd.dll
+0x0000000055780000 - 0x00000000557a0000 	C:\Windows\WinSxS\amd64_microsoft.vc80.atl_1fc8b3b9a1e18e3b_8.0.50727.6195_none_8a1dd9552ed7f8d8\ATL80.DLL
+0x00000000553a0000 - 0x000000005553c000 	C:\Windows\WinSxS\amd64_microsoft.vc80.mfc_1fc8b3b9a1e18e3b_8.0.50727.6195_none_8448b2bd328df189\MFC80.DLL
+0x0000000003170000 - 0x00000000031a0000 	C:\Program Files\MATLAB\R2007b\bin\win64\libmat.dll
+0x00000000031b0000 - 0x00000000031ee000 	C:\Program Files\MATLAB\R2007b\bin\win64\libmwhardcopy.dll
+0x0000000003200000 - 0x0000000003251000 	C:\Program Files\MATLAB\R2007b\bin\win64\libuij.dll
+0x0000000003270000 - 0x00000000034e9000 	C:\Program Files\MATLAB\R2007b\bin\win64\numerics.dll
+0x00007ffa92250000 - 0x00007ffa922e8000 	C:\Windows\SYSTEM32\WINSPOOL.DRV
+0x00007ffaaac80000 - 0x00007ffaaac89000 	C:\Windows\SYSTEM32\WSOCK32.dll
+0x0000000003500000 - 0x0000000003525000 	C:\Program Files\MATLAB\R2007b\bin\win64\datasvcs.dll
+0x00007ffabb7e0000 - 0x00007ffabb9c4000 	C:\Windows\SYSTEM32\dbghelp.dll
+0x0000000003540000 - 0x000000000354b000 	C:\Program Files\MATLAB\R2007b\bin\win64\libmwmathrng.dll
+0x0000000003560000 - 0x00000000035a8000 	C:\Program Files\MATLAB\R2007b\bin\win64\m_ir.dll
+0x00000000035c0000 - 0x0000000003b78000 	C:\Program Files\MATLAB\R2007b\bin\win64\m_parser.dll
+0x0000000003b90000 - 0x0000000003bb0000 	C:\Program Files\MATLAB\R2007b\bin\win64\m_pcodegen.dll
+0x0000000003bc0000 - 0x0000000003bdb000 	C:\Program Files\MATLAB\R2007b\bin\win64\m_pcodeio.dll
+0x0000000003bf0000 - 0x0000000003c5c000 	C:\Program Files\MATLAB\R2007b\bin\win64\profiler.dll
+0x0000000003c70000 - 0x0000000003c82000 	C:\Program Files\MATLAB\R2007b\bin\win64\boost_thread-vc80-mt-1_33_1.dll
+0x0000000003ca0000 - 0x0000000003caa000 	C:\Program Files\MATLAB\R2007b\bin\win64\uinone.dll
+0x0000000003cc0000 - 0x0000000003dd2000 	C:\Program Files\MATLAB\R2007b\bin\win64\libhdf5.dll
+0x0000000003de0000 - 0x0000000003dec000 	C:\Program Files\MATLAB\R2007b\bin\win64\libmwamd.dll
+0x0000000003df0000 - 0x0000000003e81000 	C:\Program Files\MATLAB\R2007b\bin\win64\libmwcholmod.dll
+0x0000000003e90000 - 0x0000000003e98000 	C:\Program Files\MATLAB\R2007b\bin\win64\libmwcsparse.dll
+0x0000000003ea0000 - 0x0000000003ecd000 	C:\Program Files\MATLAB\R2007b\bin\win64\libmwma57.dll
+0x0000000003ed0000 - 0x0000000003f99000 	C:\Program Files\MATLAB\R2007b\bin\win64\libmwumfpack.dll
+0x0000000003fa0000 - 0x0000000003fac000 	C:\Program Files\MATLAB\R2007b\bin\win64\libmwblas.dll
+0x0000000003fc0000 - 0x0000000003fde000 	C:\Program Files\MATLAB\R2007b\bin\win64\libmwlapack.dll
+0x0000000003ff0000 - 0x0000000004096000 	C:\Program Files\MATLAB\R2007b\bin\win64\libfftw3.dll
+0x00000000040b0000 - 0x0000000004151000 	C:\Program Files\MATLAB\R2007b\bin\win64\libfftw3f.dll
+0x0000000004170000 - 0x0000000004180000 	C:\Program Files\MATLAB\R2007b\bin\win64\ir_xfmr.dll
+0x0000000004190000 - 0x000000000419c000 	C:\Program Files\MATLAB\R2007b\bin\win64\mtok.dll
+0x00000000041b0000 - 0x00000000041bb000 	C:\Program Files\MATLAB\R2007b\bin\win64\libmwcolamd.dll
+0x00000000041c0000 - 0x000000000428c000 	C:\Program Files\MATLAB\R2007b\bin\win64\libifcoremd.dll
+0x0000000004290000 - 0x00000000044aa000 	C:\Program Files\MATLAB\R2007b\bin\win64\libmmd.dll
+0x00000000044b0000 - 0x00000000044c0000 	C:\Program Files\MATLAB\R2007b\bin\win64\libmwbinder.dll
+0x00007ffac0530000 - 0x00007ffac0562000 	C:\Windows\System32\IMM32.DLL
+0x00007ffabe2a0000 - 0x00007ffabe322000 	C:\Windows\System32\bcryptPrimitives.dll
+0x000000005d360000 - 0x000000005d36b000 	C:\Windows\WinSxS\amd64_microsoft.vc80.mfcloc_1fc8b3b9a1e18e3b_8.0.50727.6195_none_bc20f59b0bdd1acd\MFC80JPN.DLL
+0x0000000006f20000 - 0x00000000074c7000 	C:\Program Files\MATLAB\R2007b\bin\win64\mllapack.dll
+0x0000000007920000 - 0x00000000080a2000 	C:\Program Files\MATLAB\R2007b\bin\win64\mkl.dll
+0x00000000045f0000 - 0x0000000004635000 	C:\Program Files\MATLAB\R2007b\bin\win64\libguide40.dll
+0x0000000004640000 - 0x0000000004646000 	C:\Program Files\MATLAB\R2007b\bin\win64\mklcompat.dll
+0x00007ffab8640000 - 0x00007ffab86de000 	C:\Windows\system32\uxtheme.dll
+0x00007ffabe610000 - 0x00007ffabe725000 	C:\Windows\System32\MSCTF.dll
+0x00007ffabbc50000 - 0x00007ffabc3e2000 	C:\Windows\SYSTEM32\windows.storage.dll
+0x00007ffabd610000 - 0x00007ffabd640000 	C:\Windows\SYSTEM32\Wldp.dll
+0x00007ffabdc00000 - 0x00007ffabdc1f000 	C:\Windows\SYSTEM32\profapi.dll
+0x00007ffabc400000 - 0x00007ffabc412000 	C:\Windows\SYSTEM32\kernel.appcore.dll
+0x00007ffabf190000 - 0x00007ffabf23f000 	C:\Windows\System32\clbcatq.dll
+0x00007ffab7e80000 - 0x00007ffab7f76000 	C:\Windows\SYSTEM32\PROPSYS.dll
+0x0000000004660000 - 0x0000000004663000 	C:\Windows\SYSTEM32\icmp.Dll
+0x00007ffabd010000 - 0x00007ffabd04b000 	C:\Windows\SYSTEM32\iphlpapi.DLL
+0x000000000a7f0000 - 0x000000000ad41000 	C:\Program Files\MATLAB\R2007b\sys\java\jre\win64\jre1.6.0\bin\server\jvm.dll
+0x00007ffaae980000 - 0x00007ffaae9a7000 	C:\Windows\SYSTEM32\WINMM.dll
+0x00007ffaa53b0000 - 0x00007ffaa54a9000 	C:\Windows\SYSTEM32\textinputframework.dll
+0x00007ffaaa5b0000 - 0x00007ffaaa90e000 	C:\Windows\System32\CoreUIComponents.dll
+0x00007ffaadd60000 - 0x00007ffaade52000 	C:\Windows\System32\CoreMessaging.dll
+0x00007ffabcd60000 - 0x00007ffabcd93000 	C:\Windows\SYSTEM32\ntmarta.dll
+0x00007ffab75f0000 - 0x00007ffab7744000 	C:\Windows\SYSTEM32\wintypes.dll
+0x0000000007590000 - 0x000000000759a000 	C:\Program Files\MATLAB\R2007b\sys\java\jre\win64\jre1.6.0\bin\hpi.dll
+0x00000000075d0000 - 0x00000000075de000 	C:\Program Files\MATLAB\R2007b\sys\java\jre\win64\jre1.6.0\bin\verify.dll
+0x00000000075e0000 - 0x0000000007607000 	C:\Program Files\MATLAB\R2007b\sys\java\jre\win64\jre1.6.0\bin\java.dll
+0x00007ffa9aca0000 - 0x00007ffa9ad4c000 	C:\Windows\SYSTEM32\TextShaping.dll
+0x00000000081b0000 - 0x00000000081c2000 	C:\Program Files\MATLAB\R2007b\sys\java\jre\win64\jre1.6.0\bin\zip.dll
+0x00000000081d0000 - 0x00000000081e6000 	C:\Program Files\MATLAB\R2007b\bin\win64\nativejava.dll
+0x000000000ffb0000 - 0x000000000ffc6000 	C:\Program Files\MATLAB\R2007b\bin\win64\nativejmi.dll
+0x0000000008210000 - 0x0000000008217000 	C:\Program Files\MATLAB\R2007b\bin\win64\nativeservices.dll
+0x0000000011900000 - 0x0000000011b50000 	C:\Program Files\MATLAB\R2007b\sys\java\jre\win64\jre1.6.0\bin\awt.dll
+0x0000000011e10000 - 0x0000000011e79000 	C:\Program Files\MATLAB\R2007b\sys\java\jre\win64\jre1.6.0\bin\fontmanager.dll
+0x0000000011f00000 - 0x0000000011f17000 	C:\Program Files\MATLAB\R2007b\sys\java\jre\win64\jre1.6.0\bin\net.dll
+0x00007ffabd370000 - 0x00007ffabd3da000 	C:\Windows\system32\mswsock.dll
+0x000000000fff0000 - 0x000000000fffb000 	C:\Program Files\MATLAB\R2007b\sys\java\jre\win64\jre1.6.0\bin\nio.dll
+
+VM Arguments:
+jvm_args: -Xss512k -XX:PermSize=32M -Xms64m -XX:NewRatio=3 -XX:MaxPermSize=128M -Xmx196m -XX:MaxDirectMemorySize=2147400000 -Dsun.java2d.noddraw=true -Dsun.awt.nopixfmt=true -Xshare:off -Djava.library.path=C:\Program Files\MATLAB\R2007b\bin\win64 vfprintf abort
+java_command: <unknown>
+Launcher Type: generic
+
+Environment Variables:
+PATH=C:\Windows\system32;C:\Windows;C:\Windows\System32\Wbem;C:\Windows\System32\WindowsPowerShell\v1.0\;C:\Windows\System32\OpenSSH\;C:\Program Files\MATLAB\MATLAB Runtime\v97\runtime\win64;C:\Program Files\MATLAB\R2020b\runtime\win64;C:\Program Files\MATLAB\R2020b\bin;C:\Program Files\MATLAB\R2016b\runtime\win64;C:\Program Files\MATLAB\R2016b\bin;C:\Program Files\MATLAB\R2007b\bin;C:\Program Files\MATLAB\R2007b\bin\win64;C:\Users\0121627\AppData\Local\Microsoft\WindowsApps;
+USERNAME=0121627
+OS=Windows_NT
+PROCESSOR_IDENTIFIER=Intel64 Family 6 Model 140 Stepping 1, GenuineIntel
+
+
+
+---------------  S Y S T E M  ---------------
+
+OS: Windows NT 6.2 Build 9200 
+
+CPU:total 8 em64t ht
+
+Memory: 4k page, physical 8044956k(1474720k free), swap 17121168k(5402900k free)
+
+vm_info: Java HotSpot(TM) 64-Bit Server VM (1.6.0-b105) for windows-amd64, built on Nov 29 2006 00:38:01 by "java_re" with unknown MS VC++:1400
+

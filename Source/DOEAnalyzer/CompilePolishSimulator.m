@@ -1,0 +1,1 @@
+mcc -W 'WinMain:PolishSimulator,version=1.0.4' -T link:exe -d PS PolishSimulator.m -a PolishSimulator.tif -a DOEAnalyzer.tif
