@@ -1,77 +1,77 @@
 function [ Err, Warn, Middata ] = Sim_InitializeData( CalcCondi, LogManageCondi, TableNumber, LogLevel )
-%   InitializeData@‰Šú‰»ˆ— 
-%     EƒEƒFƒnƒf[ƒ^ƒoƒbƒtƒ@‚ğƒoƒNƒAƒbƒv‚·‚é
-%     Eƒoƒbƒtƒ@‰Šú‰»‚·‚éA
-%     E‰‰ZğŒ‚ğİ’è‚·‚é
+%   InitializeDataï¿½@ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ 
+%     ï¿½Eï¿½Eï¿½Fï¿½nï¿½fï¿½[ï¿½^ï¿½oï¿½bï¿½tï¿½@ï¿½ï¿½ï¿½oï¿½Nï¿½Aï¿½bï¿½vï¿½ï¿½ï¿½ï¿½
+%     ï¿½Eï¿½oï¿½bï¿½tï¿½@ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½A
+%     ï¿½Eï¿½ï¿½ï¿½Zï¿½ï¿½ï¿½ï¿½ï¿½ï¿½İ’è‚·ï¿½ï¿½
 %
-%     Input argsF
-%       CalcCondi ŒvZğŒ\‘¢‘Ì
-%           .NumABP@F ƒGƒAƒoƒbƒO”
-%           .NumGRP  : GRP”
-%           .NumLRP  : LRP”
-%           .AreaInnerRadius@F ƒGƒŠƒA“à‘¤”¼Œa
-%           .AreaOuterRadius@F ƒGƒŠƒAŠO‘¤”¼Œa
-%           .MinDivisor@F ƒGƒŠƒA×•ªŠ„Å­•ªŠ„”
-%           .MaxWidth@: ƒGƒŠƒA×•ªŠ„•ªŠ„•ãŒÀ
-%       LogManageCondi ƒƒOŠÇ—ğŒ\‘¢‘Ì
-%           .StorageDays : ƒƒO•Û‘¶ŠúŠÔ
-%       TableNumber  : ƒe[ƒuƒ‹”Ô†(A=1,B=2,C=3,D=4)
+%     Input argsï¿½F
+%       CalcCondi ï¿½vï¿½Zï¿½ï¿½ï¿½ï¿½ï¿½\ï¿½ï¿½ï¿½ï¿½
+%           .NumABPï¿½@ï¿½F ï¿½Gï¿½Aï¿½oï¿½bï¿½Oï¿½ï¿½
+%           .NumGRP  : GRPï¿½ï¿½
+%           .NumLRP  : LRPï¿½ï¿½
+%           .AreaInnerRadiusï¿½@ï¿½F ï¿½Gï¿½ï¿½ï¿½Aï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½a
+%           .AreaOuterRadiusï¿½@ï¿½F ï¿½Gï¿½ï¿½ï¿½Aï¿½Oï¿½ï¿½ï¿½ï¿½ï¿½a
+%           .MinDivisorï¿½@ï¿½F ï¿½Gï¿½ï¿½ï¿½Aï¿½×•ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Åï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+%           .MaxWidthï¿½@: ï¿½Gï¿½ï¿½ï¿½Aï¿½×•ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
+%       LogManageCondi ï¿½ï¿½ï¿½Oï¿½Ç—ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½\ï¿½ï¿½ï¿½ï¿½
+%           .StorageDays : ï¿½ï¿½ï¿½Oï¿½Û‘ï¿½ï¿½ï¿½ï¿½ï¿½
+%       TableNumber  : ï¿½eï¿½[ï¿½uï¿½ï¿½ï¿½Ôï¿½(A=1,B=2,C=3,D=4)
 %
 %     Output args:
-%       Err : ƒGƒ‰[ƒR[ƒh(³í:0‚ğ•Ô‚·)
-%       Warn : ƒ[ƒjƒ“ƒOƒR[ƒh(³í:0‚ğ•Ô‚·)
-%       Middata : ŒvZ“r’†Œ‹‰Ê(Simulator—po—Í)
+%       Err : ï¿½Gï¿½ï¿½ï¿½[ï¿½Rï¿½[ï¿½h(ï¿½ï¿½ï¿½í:0ï¿½ï¿½Ô‚ï¿½)
+%       Warn : ï¿½ï¿½ï¿½[ï¿½jï¿½ï¿½ï¿½Oï¿½Rï¿½[ï¿½h(ï¿½ï¿½ï¿½í:0ï¿½ï¿½Ô‚ï¿½)
+%       Middata : ï¿½vï¿½Zï¿½rï¿½ï¿½ï¿½ï¿½ï¿½ï¿½(Simulatorï¿½pï¿½oï¿½ï¿½)
 %
 
     Err = 0; 
     Warn = 0;
     Middata = [];
     
-    % “ü—Íˆø”ƒGƒ‰[ƒ`ƒFƒbƒN
+    % ï¿½ï¿½ï¿½Íˆï¿½ï¿½ï¿½ï¿½Gï¿½ï¿½ï¿½[ï¿½`ï¿½Fï¿½bï¿½N
     [ Err ] = KeyInErrorCheck_InitializeData( CalcCondi, LogManageCondi, TableNumber );
     if Err ~= 0, return, end
     
     StorageDays = LogManageCondi.StorageDays;
     DataReset = LogManageCondi.DataReset;
     
-    % ƒ[ƒNƒtƒHƒ‹ƒ_–¼‚Ìæ“¾
+    % ï¿½ï¿½ï¿½[ï¿½Nï¿½tï¿½Hï¿½ï¿½ï¿½_ï¿½ï¿½ï¿½Ìæ“¾
     [Err, WorkFolder] = GetWorkFolder();
     if Err ~= 0, return, end
     
-    % Oldƒf[ƒ^•Û‘¶ƒtƒHƒ‹ƒ_–¼‚Ìæ“¾
+    % Oldï¿½fï¿½[ï¿½^ï¿½Û‘ï¿½ï¿½tï¿½Hï¿½ï¿½ï¿½_ï¿½ï¿½ï¿½Ìæ“¾
     [ Err, BufFolder ] = GetOldDataFolder(TableNumber );
     if Err ~= 0, return, end
   
-    % StoreDataŠÖ”—pƒoƒbƒtƒ@ƒtƒ@ƒCƒ‹–¼‚Ìæ“¾
+    % StoreDataï¿½Öï¿½ï¿½pï¿½oï¿½bï¿½tï¿½@ï¿½tï¿½@ï¿½Cï¿½ï¿½ï¿½ï¿½ï¿½Ìæ“¾
     [ FileName_SD ] = GetTempFileName_SD( TableNumber );
     
-    % FeedbackPressureŠÖ”—pƒoƒbƒtƒ@ƒtƒ@ƒCƒ‹–¼‚Ìæ“¾
+    % FeedbackPressureï¿½Öï¿½ï¿½pï¿½oï¿½bï¿½tï¿½@ï¿½tï¿½@ï¿½Cï¿½ï¿½ï¿½ï¿½ï¿½Ìæ“¾
     [ FileName_FP ] = GetTempFileName_FP( TableNumber );
     
-    % StoreDataŠÖ”—pƒEƒFƒnƒtƒ@ƒCƒ‹–¼ƒwƒbƒ_‚Ìæ“¾
+    % StoreDataï¿½Öï¿½ï¿½pï¿½Eï¿½Fï¿½nï¿½tï¿½@ï¿½Cï¿½ï¿½ï¿½ï¿½ï¿½wï¿½bï¿½_ï¿½Ìæ“¾
     [ HeaderName_SD ] = GetWaferDataHeaderSD( TableNumber );
     
-    % FeedbackPressureŠÖ”—pƒEƒFƒnƒtƒ@ƒCƒ‹–¼ƒwƒbƒ_‚Ìæ“¾
+    % FeedbackPressureï¿½Öï¿½ï¿½pï¿½Eï¿½Fï¿½nï¿½tï¿½@ï¿½Cï¿½ï¿½ï¿½ï¿½ï¿½wï¿½bï¿½_ï¿½Ìæ“¾
     [ HeaderName_FP ] = GetWaferDataHeaderFP( TableNumber );
     
-    % ƒgƒŒƒ“ƒhƒf[ƒ^ƒtƒ@ƒCƒ‹–¼‚Ìæ“¾
+    % ï¿½gï¿½ï¿½ï¿½ï¿½ï¿½hï¿½fï¿½[ï¿½^ï¿½tï¿½@ï¿½Cï¿½ï¿½ï¿½ï¿½ï¿½Ìæ“¾
     [ TrendDataFileName ] = GetTrendDataFileName( TableNumber );
     
-    % ƒCƒxƒ“ƒgƒƒOƒtƒ@ƒCƒ‹–¼‚Ìæ“¾
+    % ï¿½Cï¿½xï¿½ï¿½ï¿½gï¿½ï¿½ï¿½Oï¿½tï¿½@ï¿½Cï¿½ï¿½ï¿½ï¿½ï¿½Ìæ“¾
     [ EventLogFileName ] = GetEventLogFileName( TableNumber );
     
     [ FileName_GD ] = GetGatingDataFileName( TableNumber );
 
     [tempErr, tempWarn, GroupInfoFileName ] = GetGroupInfoFileName( TableNumber );
     
-    % ƒpƒbƒhƒJƒEƒ“ƒg‚Ìæ“¾
+    % ï¿½pï¿½bï¿½hï¿½Jï¿½Eï¿½ï¿½ï¿½gï¿½Ìæ“¾
     [ tempErr, tempWarn, PadCount ] = GetPadCount(TableNumber);
     if tempErr~=0 || tempWarn~=0
         Err = 20;
         return;
     end
     
-    % ƒpƒbƒh—š—ğXV
+    % ï¿½pï¿½bï¿½hï¿½ï¿½ï¿½ï¿½ï¿½Xï¿½V
     PadInfo = struct( ...
         'ValidFlg', 1, ...
         'PadCount', PadCount, ...
@@ -84,7 +84,7 @@ function [ Err, Warn, Middata ] = Sim_InitializeData( CalcCondi, LogManageCondi,
         return;
     end
     
-    % ’ÊZƒpƒbƒhî•ñ‚Ìæ“¾
+    % ï¿½ÊZï¿½pï¿½bï¿½hï¿½ï¿½ï¿½Ìæ“¾
     [ tempErr, tempWarn, TotalPadInfo ] = GetTotalPadInfo(TableNumber);
     if tempErr~=0 || tempWarn~=0
         Err = 23;
@@ -92,7 +92,7 @@ function [ Err, Warn, Middata ] = Sim_InitializeData( CalcCondi, LogManageCondi,
     end
     Middata.TotalPadInfo = TotalPadInfo;
     
-    % ƒpƒbƒhƒJƒEƒ“ƒgXV
+    % ï¿½pï¿½bï¿½hï¿½Jï¿½Eï¿½ï¿½ï¿½gï¿½Xï¿½V
     PadCount = PadCount+1;
     [ tempErr, tempWarn ] = SetPadCount(PadCount, TableNumber);
     if tempErr~=0 || tempWarn~=0
@@ -100,14 +100,14 @@ function [ Err, Warn, Middata ] = Sim_InitializeData( CalcCondi, LogManageCondi,
         return;
     end
     
-    % Data Reset”»’f
+    % Data Resetï¿½ï¿½ï¿½f
     if ~DataReset ...
             && exist([WorkFolder FileName_SD], 'file')~=0 ...
             && exist([WorkFolder FileName_FP], 'file')~=0
         return
     end
     
-    % Oldƒf[ƒ^•Û‘¶—pƒtƒHƒ‹ƒ_‚Ìì¬
+    % Oldï¿½fï¿½[ï¿½^ï¿½Û‘ï¿½ï¿½pï¿½tï¿½Hï¿½ï¿½ï¿½_ï¿½Ìì¬
     if exist(BufFolder, 'dir') == 0
         status = mkdir(BufFolder);
         if status ~= 1
@@ -116,15 +116,15 @@ function [ Err, Warn, Middata ] = Sim_InitializeData( CalcCondi, LogManageCondi,
         end
     end
     
-    % ‘Oƒpƒbƒhƒf[ƒ^‚ğ•Û‘¶ƒtƒHƒ‹ƒ_‚ÉˆÚ“®
+    % ï¿½Oï¿½pï¿½bï¿½hï¿½fï¿½[ï¿½^ï¿½ï¿½Û‘ï¿½ï¿½tï¿½Hï¿½ï¿½ï¿½_ï¿½ÉˆÚ“ï¿½
     [Err] = ArchiveStoredData(WorkFolder, BufFolder, FileName_SD, FileName_FP, HeaderName_SD, HeaderName_FP, TrendDataFileName, EventLogFileName, GroupInfoFileName, FileName_GD);
     if Err ~= 0, return, end
     
-    % •Û‘¶ƒtƒHƒ‹ƒ_’†‚Ì•Û‘¶ŠúŠÔ‚æ‚è‘O‚Ìƒf[ƒ^‚ğíœ
+    % ï¿½Û‘ï¿½ï¿½tï¿½Hï¿½ï¿½ï¿½_ï¿½ï¿½ï¿½Ì•Û‘ï¿½ï¿½ï¿½ï¿½Ô‚ï¿½ï¿½Oï¿½Ìƒfï¿½[ï¿½^ï¿½ï¿½ï¿½íœ
     [Err] =  DeleteStoredData(BufFolder, StorageDays);
     if Err ~= 0, return, end
     
-    % ‰Šú‰»—pƒf[ƒ^‚Ìİ’è
+    % ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½pï¿½fï¿½[ï¿½^ï¿½Ìİ’ï¿½
     CreatedTime = clock;
     UpdatedTime = CreatedTime;
     NumStoredData = 0;
@@ -174,7 +174,7 @@ function [ Err, Warn, Middata ] = Sim_InitializeData( CalcCondi, LogManageCondi,
     Trend_StartTime = {}; 
     Trend_EndingTime = {};
 
-    % StoreDataŠÖ”—pƒoƒbƒtƒ@ƒtƒ@ƒCƒ‹‚Ìì¬
+    % StoreDataï¿½Öï¿½ï¿½pï¿½oï¿½bï¿½tï¿½@ï¿½tï¿½@ï¿½Cï¿½ï¿½ï¿½Ìì¬
     save([WorkFolder FileName_SD], 'CreatedTime', 'UpdatedTime', 'CalcCondi', 'NumStoredData', 'BufSize', ...
         'ValidFlg', 'ResultFlg', 'GroupName', 'WaferID', ...
         'PadUsedTime', ...
@@ -182,14 +182,14 @@ function [ Err, Warn, Middata ] = Sim_InitializeData( CalcCondi, LogManageCondi,
         'TotalPadUsedTime', 'TotalWaferCount', ...
         'LogLevel', 'LogManageCondi');
    
-    % FeedbackPressureŠÖ”—pƒoƒbƒtƒ@ƒtƒ@ƒCƒ‹‚Ìì¬
+    % FeedbackPressureï¿½Öï¿½ï¿½pï¿½oï¿½bï¿½tï¿½@ï¿½tï¿½@ï¿½Cï¿½ï¿½ï¿½Ìì¬
 %     save([WorkFolder FileName_FP], 'CreatedTime', 'NumStoredData', 'BufSize', ...
 %         'WaferID', 'IniRawThick', 'SubtractThick', 'ModelInfo', 'PreThickData', 'MidData');
     save([WorkFolder FileName_FP], 'CreatedTime', 'UpdatedTime', 'NumStoredData', 'BufSize', 'WaferID');
     
     TrendData = GetDefaultTrendData();
     
-    % ‹¤’ÊƒtƒB[ƒ‹ƒh‚ÌXV
+    % ï¿½ï¿½ï¿½Êƒtï¿½Bï¿½[ï¿½ï¿½ï¿½hï¿½ÌXï¿½V
     TrendData.CreatedTime = CreatedTime;
     TrendData.UpdatedTime = UpdatedTime;
     TrendData.NumStoredData = NumStoredData;
@@ -198,7 +198,7 @@ function [ Err, Warn, Middata ] = Sim_InitializeData( CalcCondi, LogManageCondi,
     
     save([WorkFolder TrendDataFileName], '-struct', 'TrendData');
     
-    % GroupData‚Ì•ÏŠ·
+    % GroupDataï¿½Ì•ÏŠï¿½
     [tempErr, tempWarn, ExistFlag] = ExistGroupInfoFile(TableNumber);
     if tempErr == 0 && tempWarn == 0 && ExistFlag == 0
         [ tempErr, tempWarn ] = CreateGroupInfoFile(TableNumber);
@@ -206,6 +206,21 @@ function [ Err, Warn, Middata ] = Sim_InitializeData( CalcCondi, LogManageCondi,
     if tempErr || tempWarn
         Err = 25;
         return
+    end
+    
+    % ä¸€ä½“å‹GroupInfoã‚’åˆ†å‰²å½¢å¼ã«è‡ªå‹•å¤‰æ›
+    % GroupInfoãƒ•ã‚¡ã‚¤ãƒ«ãŒä¸€ä½“å‹å½¢å¼ï¼ˆæ§‹é€ ä½“é…åˆ—ï¼‰ã®å ´åˆã€æ–°å½¢å¼ã«å¤‰æ›
+    [tempErr, tempWarn, GroupInfo] = GetGroupInfo(TableNumber, [], 'GroupName');
+    if tempErr == 0 && tempWarn == 0
+        % GroupInfoãŒæ§‹é€ ä½“é…åˆ—ï¼ˆä¸€ä½“å‹ï¼‰ã‹ãƒã‚§ãƒƒã‚¯
+        if isstruct(GroupInfo) && numel(GroupInfo) > 0
+            % ä¸€ä½“å‹å½¢å¼ã‚’æ¤œå‡º â†’ è‡ªå‹•å¤‰æ›
+            [tempErr, tempWarn] = ConvertGroupInfoToDetail(TableNumber);
+            if tempErr ~= 0 || tempWarn ~= 0
+                % å¤‰æ›å¤±æ•—ã—ã¦ã‚‚ã‚¨ãƒ©ãƒ¼ã«ã¯ã›ãšã€è­¦å‘Šã®ã¿
+                Warn = 28;
+            end
+        end
     end
     
     %[tempErr, tempWarn] = ConvertGroupInfoFile(TableNumber);
@@ -222,7 +237,7 @@ function [ Err, Warn, Middata ] = Sim_InitializeData( CalcCondi, LogManageCondi,
     end
 end
 
-% ‘Oƒpƒbƒhƒf[ƒ^‚ğ•Û‘¶ƒtƒHƒ‹ƒ_‚ÉˆÚ“®‚·‚é
+% ï¿½Oï¿½pï¿½bï¿½hï¿½fï¿½[ï¿½^ï¿½ï¿½Û‘ï¿½ï¿½tï¿½Hï¿½ï¿½ï¿½_ï¿½ÉˆÚ“ï¿½ï¿½ï¿½ï¿½ï¿½
 function [Err] = ArchiveStoredData(WorkFolder, BufFolder, FileName_SD, FileName_FP, HeaderName_SD, HeaderName_FP, TrendDataFileName, EventLogFileName, GroupInfoFileName, FileName_GD)
     Err = 0;
     
@@ -236,7 +251,7 @@ function [Err] = ArchiveStoredData(WorkFolder, BufFolder, FileName_SD, FileName_
     
     BufFolder = [BufFolder Year Mon Day Hr Min Sec '\'];
     
-    % •Û‘¶ƒtƒHƒ‹ƒ_‚Ìì¬
+    % ï¿½Û‘ï¿½ï¿½tï¿½Hï¿½ï¿½ï¿½_ï¿½Ìì¬
     if exist(BufFolder, 'dir') == 0
         status = mkdir(BufFolder);
         if status ~= 1
@@ -245,7 +260,7 @@ function [Err] = ArchiveStoredData(WorkFolder, BufFolder, FileName_SD, FileName_
         end
     end
     
-    % StoreDataŠÖ”—pƒoƒbƒtƒ@ƒtƒ@ƒCƒ‹‚ÌˆÚ“®
+    % StoreDataï¿½Öï¿½ï¿½pï¿½oï¿½bï¿½tï¿½@ï¿½tï¿½@ï¿½Cï¿½ï¿½ï¿½ÌˆÚ“ï¿½
     if exist([WorkFolder FileName_SD], 'file') ~= 0
         status = movefile([WorkFolder FileName_SD], BufFolder);
         if status ~= 1
@@ -254,7 +269,7 @@ function [Err] = ArchiveStoredData(WorkFolder, BufFolder, FileName_SD, FileName_
         end
     end
     
-    % FeedbackPressureŠÖ”—pƒoƒbƒtƒ@ƒtƒ@ƒCƒ‹‚ÌˆÚ“®
+    % FeedbackPressureï¿½Öï¿½ï¿½pï¿½oï¿½bï¿½tï¿½@ï¿½tï¿½@ï¿½Cï¿½ï¿½ï¿½ÌˆÚ“ï¿½
     if exist([WorkFolder FileName_FP], 'file') ~= 0
         status = movefile([WorkFolder FileName_FP], BufFolder);
         if status ~= 1
@@ -263,7 +278,7 @@ function [Err] = ArchiveStoredData(WorkFolder, BufFolder, FileName_SD, FileName_
         end
     end
     
-    % TrendData—pƒoƒbƒtƒ@ƒtƒ@ƒCƒ‹‚ÌˆÚ“®
+    % TrendDataï¿½pï¿½oï¿½bï¿½tï¿½@ï¿½tï¿½@ï¿½Cï¿½ï¿½ï¿½ÌˆÚ“ï¿½
     if exist([WorkFolder TrendDataFileName], 'file') ~= 0
         status = movefile([WorkFolder TrendDataFileName], BufFolder);
         if status ~= 1
@@ -287,7 +302,7 @@ function [Err] = ArchiveStoredData(WorkFolder, BufFolder, FileName_SD, FileName_
         end
     end
     
-    % ƒCƒxƒ“ƒgƒƒOƒtƒ@ƒCƒ‹‚ÌˆÚ“®
+    % ï¿½Cï¿½xï¿½ï¿½ï¿½gï¿½ï¿½ï¿½Oï¿½tï¿½@ï¿½Cï¿½ï¿½ï¿½ÌˆÚ“ï¿½
     if exist([WorkFolder EventLogFileName], 'file') ~= 0
         status = movefile([WorkFolder EventLogFileName], BufFolder);
         if status ~= 1
@@ -295,7 +310,7 @@ function [Err] = ArchiveStoredData(WorkFolder, BufFolder, FileName_SD, FileName_
             return;
         end
     end
-    % GroupInfoƒtƒ@ƒCƒ‹‚ÌƒRƒs[
+    % GroupInfoï¿½tï¿½@ï¿½Cï¿½ï¿½ï¿½ÌƒRï¿½sï¿½[
     if exist(GroupInfoFileName, 'file') ~= 0
         status = copyfile(GroupInfoFileName, BufFolder);
         if status ~= 1
@@ -304,14 +319,14 @@ function [Err] = ArchiveStoredData(WorkFolder, BufFolder, FileName_SD, FileName_
         end
     end
     
-    %%%PadlifeModel –c‘å‘Îô
+    %%%PadlifeModel ï¿½cï¿½ï¿½Îï¿½
     TableNumber = str2num(BufFolder(end-1));
     
     % GroupInfoDetail Copy
     GroupInfoDetailCopy(WorkFolder, BufFolder, TableNumber);
-    %%%PadlifeModel –c‘å‘Îô  
+    %%%PadlifeModel ï¿½cï¿½ï¿½Îï¿½  
     
-    % GatingDataƒtƒ@ƒCƒ‹‚ÌˆÚ“®
+    % GatingDataï¿½tï¿½@ï¿½Cï¿½ï¿½ï¿½ÌˆÚ“ï¿½
     if exist([WorkFolder FileName_GD], 'file') ~= 0
         status = movefile([WorkFolder FileName_GD], BufFolder);
         if status ~= 1
@@ -321,7 +336,7 @@ function [Err] = ArchiveStoredData(WorkFolder, BufFolder, FileName_SD, FileName_
     end
 end
 
-% •Û‘¶ƒtƒHƒ‹ƒ_’†‚Ì•Û‘¶ŠúŠÔ‚æ‚è‘O‚Ìƒf[ƒ^‚ğíœ
+% ï¿½Û‘ï¿½ï¿½tï¿½Hï¿½ï¿½ï¿½_ï¿½ï¿½ï¿½Ì•Û‘ï¿½ï¿½ï¿½ï¿½Ô‚ï¿½ï¿½Oï¿½Ìƒfï¿½[ï¿½^ï¿½ï¿½ï¿½íœ
 function [Err] = DeleteStoredData(BufFolder, StorageDays)
     Err = 0;
     
@@ -353,7 +368,7 @@ function [Err] = DeleteStoredData(BufFolder, StorageDays)
     end
     
 end
-%%%PadlifeModel –c‘å‘Îô
+%%%PadlifeModel ï¿½cï¿½ï¿½Îï¿½
 function GroupInfoDetailCopy(WorkFolder, BufFolder, TableNumber)
     try
         if exist([WorkFolder 'GroupInfoDetail'], 'dir') == 0
@@ -387,4 +402,4 @@ function GroupInfoDetailCopy(WorkFolder, BufFolder, TableNumber)
         return
     end
 end
-%%%PadlifeModel –c‘å‘Îô
+%%%PadlifeModel ï¿½cï¿½ï¿½Îï¿½

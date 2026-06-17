@@ -13,6 +13,16 @@ function [Err, Warn, ConvertedFlg] = ConvertGroupInfoFile2(TableNumber, Confirma
         return
     end
     
+    % 分割形式（新形式）をチェック
+    % 新形式の場合、GroupInfoはcell配列（GroupName一覧）
+    if iscell(data.GroupInfo) && ~isempty(data.GroupInfo)
+        % 新形式（分割形式）の場合
+        % 各個別ファイルに対してデフォルト値とのマージを実施
+        ConvertedFlg = ConvertGroupInfoFile2_NewFormat(TableNumber, ConfirmationFlag);
+        return
+    end
+    
+    % 以下は旧形式（一体型）の処理
     [ DefaultGroupInfo ] = GetDefaultGroupInfo( );
     GroupInfoFieldName = fieldnames(DefaultGroupInfo);
     NumGroupInfoField = numel(GroupInfoFieldName);
@@ -157,5 +167,103 @@ function outStruct = MergeCondi(srcStruct, defaultStruct)
     existFields = fieldnames(srcStruct);
     for i = 1:length(existFields)
         outStruct.(existFields{i}) = srcStruct.(existFields{i});
+    end
+end
+
+
+function ConvertedFlg = ConvertGroupInfoFile2_NewFormat(TableNumber, ConfirmationFlag)
+% 新形式（分割形式）のGroupInfoファイルに対するデフォルト値マージ処理
+% 各個別ファイルを読み込んでデフォルト値とマージし、更新する
+
+    ConvertedFlg = true;
+    
+    % 確認ダイアログ
+    if nargin >= 2 && ConfirmationFlag == 1
+        msg = sprintf(['Table %s: Check Group Information Detail Files?\n' ...
+                   '\n' ...
+                   '* This may take a while.\n' ...
+                   '* Please make sure AirbagPressureAPC is not running.'], ...
+                   TableNo2Str(TableNumber));
+        selection = questdlg(msg, 'Confirmation', 'Yes', 'No', 'Yes');
+        if strcmp(selection, 'No')
+            ConvertedFlg = false;
+            return
+        end
+    end
+    
+    % GroupName一覧を取得
+    [Err, Warn, GroupNameList] = GetGroupInfo(TableNumber, [], 'GroupName');
+    if Err ~= 0 || Warn ~= 0
+        ConvertedFlg = false;
+        return
+    end
+    
+    % cell配列でない場合はエラー
+    if ~iscell(GroupNameList)
+        ConvertedFlg = false;
+        return
+    end
+    
+    % デフォルト値を取得
+    DefaultAlarmCondi = GetDefaultAlarmCondi();
+    DefaultGatingCondi = GetDefaultGatingCondi();
+    
+    % waitbar作成
+    h = waitbar(0, 'Start Processing');
+    set(h, 'WindowStyle', 'modal', 'Name', ['Table ' TableNo2Str(TableNumber) ' Progress']);
+    
+    % 各グループの個別ファイルを処理
+    NumGroups = numel(GroupNameList);
+    for iGroup = 1:NumGroups
+        GroupName = GroupNameList{iGroup};
+        
+        % waitbar更新
+        if ishandle(h)
+            waitbar(iGroup / NumGroups, h, sprintf('Processing... %d/%d groups', iGroup, NumGroups));
+            drawnow;
+        else
+            break;
+        end
+        
+        % 個別ファイルが存在するかチェック
+        [Err, Warn, ExistFlag] = ExistGroupDetail(GroupName, TableNumber);
+        if Err ~= 0 || Warn ~= 0 || ExistFlag == 0
+            continue;
+        end
+        
+        % 個別ファイルから全データをロード
+        [Err, Warn, GroupDetail] = LoadGroupDetail(GroupName, TableNumber);
+        if Err ~= 0 || Warn ~= 0
+            continue;
+        end
+        
+        % デフォルト値とマージ
+        UpdatedFlg = false;
+        if isfield(GroupDetail, 'AlarmCondi')
+            MergedAlarmCondi = MergeCondi(GroupDetail.AlarmCondi, DefaultAlarmCondi);
+            if ~isequal(MergedAlarmCondi, GroupDetail.AlarmCondi)
+                GroupDetail.AlarmCondi = MergedAlarmCondi;
+                UpdatedFlg = true;
+            end
+        end
+        
+        if isfield(GroupDetail, 'GatingCondi')
+            MergedGatingCondi = MergeCondi(GroupDetail.GatingCondi, DefaultGatingCondi);
+            if ~isequal(MergedGatingCondi, GroupDetail.GatingCondi)
+                GroupDetail.GatingCondi = MergedGatingCondi;
+                UpdatedFlg = true;
+            end
+        end
+        
+        % 更新があった場合のみ保存
+        if UpdatedFlg
+            GroupDetail.UpdatedTime = datestr(now, 'yyyy-mm-dd HH:MM:SS');
+            [Err, Warn] = SaveGroupDetail(GroupName, TableNumber, GroupDetail);
+        end
+    end
+    
+    % waitbar終了
+    if ishandle(h)
+        delete(h);
     end
 end

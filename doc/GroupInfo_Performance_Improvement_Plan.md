@@ -9,6 +9,29 @@ GroupInfoファイル（GroupInfo1.mat～GroupInfo4.mat、1～4はTableNumber）
 - GroupInfo3.mat（Table 3: C）
 - GroupInfo4.mat（Table 4: D）
 
+## システム要件
+
+### MATLAB互換性
+**本プログラムは、MATLAB 2007b-2020bで動作することを要件として実装する。**
+
+これは13年の期間をカバーする非常に広範な互換性要件であり、以下の制約が発生する：
+
+#### 使用禁止の構文・関数
+- `contains()` → `strfind()` + `isempty()` を使用
+- `string型` ("text") → `char配列` ('text') を使用
+- `catch ME` → `catch` + `lasterr` を使用
+- `strjoin()` → 手動でループ連結を実装
+
+#### 使用可能な構文・関数
+- `save(file, '-struct', 'データ')` — 構造体の保存
+- `load(file)` — データの読み込み
+- `regexprep()` — 正規表現置換
+- `isempty()`, `ischar()`, `isstruct()` — 型チェック
+- `exist(file, 'file')` — ファイル存在確認
+- `fieldnames()` — 構造体フィールド名取得
+
+**テストの考慮事項**: 全てのテストスクリプトはMATLAB 2007b互換構文で記述する。
+
 ## ステップ
 
 ### フェーズ1: コアデータアクセス層の変更
@@ -42,10 +65,11 @@ GroupInfoファイル（GroupInfo1.mat～GroupInfo4.mat、1～4はTableNumber）
    - 変換成功/失敗のログ記録
    - *depends on 1-3*: GetGroupInfo/SetGroupInfoの新実装が必要
 
-5. **InitializeData/起動時の自動変換統合** (Source/DLL/InitializeData.m, Sim_InitializeData.m)
+5. **Sim_InitializeData/起動時の自動変換統合** (Source/DLL/Sim_InitializeData.m)
    - 起動時に一体型ファイル形式を検出
    - ConvertGroupInfoToDetail()を自動呼び出し
-   - 変換進行状況のwaitbar表示（ConvertGroupInfoFile2と同様）
+   - 変換失敗時は警告コードで通知（システム停止せず）
+   - 注: InitializeData.mは単なるラッパーのため編集不要
    - *depends on 4*
 
 6. **ConvertGroupInfoFile2の更新**
@@ -106,8 +130,8 @@ GroupInfoファイル（GroupInfo1.mat～GroupInfo4.mat、1～4はTableNumber）
 
 ### 変換・初期化関連
 - [Source/DLL/ConvertGroupInfoFile2.m](Source/DLL/ConvertGroupInfoFile2.m) — 新形式対応ロジック追加
-- [Source/DLL/InitializeData.m](Source/DLL/InitializeData.m) — 自動変換統合
-- [Source/DLL/Sim_InitializeData.m](Source/DLL/Sim_InitializeData.m) — 自動変換統合
+- [Source/DLL/Sim_InitializeData.m](Source/DLL/Sim_InitializeData.m) — 自動変換統合（実装箇所）
+- [Source/DLL/InitializeData.m](Source/DLL/InitializeData.m) — Sim_InitializeDataを呼び出すラッパー（変更なし）
 
 ### 特殊操作関数（7個）
 - [Source/DLL/ClearLatestRecipe.m](Source/DLL/ClearLatestRecipe.m) — 個別ファイルクリア対応
