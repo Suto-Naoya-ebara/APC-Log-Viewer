@@ -174,8 +174,8 @@ fprintf('--------------------------------------------------\n');
 TestCount = TestCount + 1;
 fprintf('Test 2-1: GetGroupInfoでGroupName一覧を取得できる\n');
 try
-    [Err, Warn, GroupNameList] = GetGroupInfo(TestTableNumber, [], 'GroupName');
-    if Err == 0 && iscell(GroupNameList) && numel(GroupNameList) == 3
+    [Err, Warn, GroupNameList] = GetGroupInfo(TestTableNumber, 'GroupName');
+    if Err == 0 && Warn == 0 && iscell(GroupNameList) && numel(GroupNameList) == 3
         fprintf('  ✓ PASS: GroupName一覧を取得できました\n');
         fprintf('    グループ数: %d\n', numel(GroupNameList));
         PassCount = PassCount + 1;
@@ -189,12 +189,12 @@ catch
     FailCount = FailCount + 1;
 end
 
-% Test 2-2: GetGroupInfo で特定グループのデータを取得
+% Test 2-2: 特定グループのデータを取得
 TestCount = TestCount + 1;
-fprintf('Test 2-2: GetGroupInfoで特定グループのデータを取得できる\n');
+fprintf('Test 2-2: LoadGroupDetailで特定グループのデータを取得できる\n');
 try
     TargetGroup = 'TestGroup_Phase2_2';
-    [Err, Warn, GroupData] = GetGroupInfo(TestTableNumber, TargetGroup, []);
+    [Err, Warn, GroupData] = LoadGroupDetail(TargetGroup, TestTableNumber);
     if Err == 0 && isstruct(GroupData) && ~isempty(strfind(GroupData.GroupName, TargetGroup))
         fprintf('  ✓ PASS: グループデータを取得できました\n');
         fprintf('    GroupName: %s\n', GroupData.GroupName);
@@ -219,7 +219,14 @@ try
     NewGroupData.GroupName = NewGroupName;
     NewGroupData.LatestStdPressure = [999, 888, 777];
     
-    [Err, Warn] = SetGroupInfo(TestTableNumber, NewGroupData, []);
+    % SetGroupInfoは個別フィールドを設定するため、まず CreateGroupDetail でファイル作成
+    [Err, Warn] = CreateGroupDetail(NewGroupName, TestTableNumber);
+    if Err == 0
+        % 次に SaveGroupDetail でデータ保存
+        FieldData = struct();
+        FieldData.LatestStdPressure = [999, 888, 777];
+        [Err, Warn] = SaveGroupDetail(NewGroupName, TestTableNumber, FieldData);
+    end
     if Err == 0
         % 追加されたか確認
         [Err2, Warn2, ExistFlag] = ExistGroupDetail(NewGroupName, TestTableNumber);
