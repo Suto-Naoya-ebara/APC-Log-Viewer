@@ -29,6 +29,24 @@ function [Err, Warn, GroupDetail] = LoadGroupDetail(GroupName, TableNumber, Fiel
     if Err ~= 0 || Warn ~= 0, return, end
     
     try
+        % ファイルをロード
+        data = load(GroupDetailFileName);
+        
+        % 新形式（GroupInfo構造体）か旧形式（直接フィールド）かを判定
+        if isfield(data, 'GroupInfo')
+            % 新形式: GroupInfo構造体を取り出し
+            tempData = data.GroupInfo;
+        else
+            % 旧形式: 互換性のため、CreatedTime/UpdatedTime以外をGroupInfoとして扱う
+            tempData = data;
+            if isfield(tempData, 'CreatedTime')
+                tempData = rmfield(tempData, 'CreatedTime');
+            end
+            if isfield(tempData, 'UpdatedTime')
+                tempData = rmfield(tempData, 'UpdatedTime');
+            end
+        end
+        
         % FieldNamesが指定されている場合
         if exist('FieldNames', 'var') && ~isempty(FieldNames)
             % 文字列の場合はセル配列に変換
@@ -36,8 +54,8 @@ function [Err, Warn, GroupDetail] = LoadGroupDetail(GroupName, TableNumber, Fiel
                 FieldNames = {FieldNames};
             end
             
-            % 指定されたフィールドのみロード
-            tempData = load(GroupDetailFileName);
+            % 指定されたフィールドのみ抽出
+            GroupDetail = struct();
             for i = 1:numel(FieldNames)
                 fieldName = FieldNames{i};
                 if isfield(tempData, fieldName)
@@ -45,8 +63,8 @@ function [Err, Warn, GroupDetail] = LoadGroupDetail(GroupName, TableNumber, Fiel
                 end
             end
         else
-            % 全フィールドをロード
-            GroupDetail = load(GroupDetailFileName);
+            % 全フィールドを返す
+            GroupDetail = tempData;
         end
         
         % GroupNameを追加（常に含める）

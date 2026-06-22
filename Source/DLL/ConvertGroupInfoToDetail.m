@@ -88,25 +88,19 @@ function [Err, Warn] = ConvertGroupInfoToDetail(TableNumber)
                 GroupName = data.GroupInfo(iGroup).GroupName;
                 GroupNameList{iGroup} = GroupName;
                 
-                % 個別ファイルに保存するデータを準備（GroupName以外の全フィールド）
-                FieldData = struct();
-                fields = fieldnames(data.GroupInfo(iGroup));
-                for iField = 1:numel(fields)
-                    fieldName = fields{iField};
-                    % GroupNameはインデックスファイルに保存するので除外
-                    if ~strcmp(fieldName, 'GroupName')
-                        FieldData.(fieldName) = data.GroupInfo(iGroup).(fieldName);
-                    end
-                end
+                % 個別ファイルに保存するデータを準備（GroupInfo構造体として、GroupNameも含む）
+                GroupInfoData = data.GroupInfo(iGroup);
                 
-                % UpdatedTimeを記録
-                FieldData.UpdatedTime = datestr(now, 'yyyy-mm-dd HH:MM:SS');
-                if ~isfield(FieldData, 'CreatedTime') || isempty(FieldData.CreatedTime)
-                    FieldData.CreatedTime = FieldData.UpdatedTime;
+                % タイムスタンプを準備
+                if isfield(data.GroupInfo(iGroup), 'CreatedTime') && ~isempty(data.GroupInfo(iGroup).CreatedTime)
+                    CreatedTime = data.GroupInfo(iGroup).CreatedTime;
+                else
+                    CreatedTime = datestr(now, 'yyyy-mm-dd HH:MM:SS');
                 end
+                UpdatedTime = datestr(now, 'yyyy-mm-dd HH:MM:SS');
                 
-                % 個別ファイルに保存
-                [ErrSave, WarnSave] = SaveGroupDetail(GroupName, TableNumber, FieldData);
+                % 個別ファイルに保存（GroupInfo構造体 + タイムスタンプ）
+                [ErrSave, WarnSave] = SaveGroupDetail(GroupName, TableNumber, GroupInfoData, CreatedTime, UpdatedTime);
                 if ErrSave == 0
                     ConvertedCount = ConvertedCount + 1;
                 end

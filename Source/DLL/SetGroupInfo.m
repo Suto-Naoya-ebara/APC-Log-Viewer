@@ -78,9 +78,39 @@ function [ Err, Warn ] = SetGroupInfo( GroupName, FieldName, FieldValue, TableNu
         end
         
         % 個別ファイルにフィールド値を保存
-        FieldData = struct();
-        FieldData.(FieldName) = FieldValue;
-        [Err, Warn] = SaveGroupDetail(GroupName, TableNumber, FieldData);
+        % 既存のGroupInfo構造体を読み込んで更新
+        [ErrLoad, WarnLoad, GroupDetail] = LoadGroupDetail(GroupName, TableNumber);
+        if ErrLoad ~= 0 && ErrLoad ~= 1  % Err=1はファイルが存在しない（新規作成）
+            Err = ErrLoad;
+            Warn = WarnLoad;
+            return
+        end
+        
+        % フィールドを更新
+        GroupDetail.(FieldName) = FieldValue;
+        
+        % GroupNameを保持（個別ファイルにも保存）
+        if ~isfield(GroupDetail, 'GroupName')
+            GroupDetail.GroupName = GroupName;
+        end
+        
+        % タイムスタンプを準備
+        % 既存ファイルがあれば既存のCreatedTimeを使用
+        [ErrExist, WarnExist, GroupDetailFileName] = GetGroupDetailFileName(GroupName, TableNumber);
+        if ErrExist == 0 && exist(GroupDetailFileName, 'file') == 2
+            existingData = load(GroupDetailFileName);
+            if isfield(existingData, 'CreatedTime')
+                CreatedTime = existingData.CreatedTime;
+            else
+                CreatedTime = datestr(now, 'yyyy-mm-dd HH:MM:SS');
+            end
+        else
+            CreatedTime = datestr(now, 'yyyy-mm-dd HH:MM:SS');
+        end
+        UpdatedTimeDetail = datestr(now, 'yyyy-mm-dd HH:MM:SS');
+        
+        % GroupInfo構造体として保存
+        [Err, Warn] = SaveGroupDetail(GroupName, TableNumber, GroupDetail, CreatedTime, UpdatedTimeDetail);
         if Err ~= 0 || Warn ~= 0, return, end
         
         % インデックスファイルを更新（GroupName一覧とUpdatedTime）

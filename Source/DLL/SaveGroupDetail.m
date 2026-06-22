@@ -1,10 +1,13 @@
-function [Err, Warn] = SaveGroupDetail(GroupName, TableNumber, FieldData)
+function [Err, Warn] = SaveGroupDetail(GroupName, TableNumber, GroupInfo, CreatedTime, UpdatedTime)
 %   SaveGroupDetail 個別グループの詳細ファイルにデータを保存する
+%   従来のGroupInfo.matと同じ構造（GroupInfo + CreatedTime + UpdatedTime）で保存
 %
 %   入力:
 %       GroupName - グループ名（文字列）
 %       TableNumber - テーブル番号（数値）
-%       FieldData - 保存するデータ（構造体）
+%       GroupInfo - 保存するデータ（構造体、GroupNameフィールドを含まない）
+%       CreatedTime - 作成日時（文字列またはdatenum）
+%       UpdatedTime - 更新日時（文字列またはdatenum）
 %   出力:
 %       Err - エラーコード（0=正常）
 %       Warn - 警告コード（0=正常）
@@ -13,12 +16,12 @@ function [Err, Warn] = SaveGroupDetail(GroupName, TableNumber, FieldData)
     Warn = 0;
     
     % 入力チェック
-    if nargin < 3
+    if nargin < 5
         Err = 1;
         return
     end
     
-    if ~isstruct(FieldData)
+    if ~isstruct(GroupInfo)
         Err = 2;
         return
     end
@@ -40,22 +43,8 @@ function [Err, Warn] = SaveGroupDetail(GroupName, TableNumber, FieldData)
     end
     
     try
-        % 既存ファイルがある場合は読み込んでマージ
-        if exist(GroupDetailFileName, 'file') == 2
-            existingData = load(GroupDetailFileName);
-            % 新しいフィールドで既存データを更新
-            fieldNames = fieldnames(FieldData);
-            for i = 1:numel(fieldNames)
-                existingData.(fieldNames{i}) = FieldData.(fieldNames{i});
-            end
-            FieldData = existingData;
-        end
-        
-        % UpdatedTimeを記録
-        FieldData.UpdatedTime = clock;
-        
-        % ファイルに保存（-struct オプションで構造体の各フィールドを個別変数として保存）
-        save(GroupDetailFileName, '-struct', 'FieldData');
+        % GroupInfo構造体として保存（従来のGroupInfo.mat形式と同じ構造）
+        save(GroupDetailFileName, 'GroupInfo', 'CreatedTime', 'UpdatedTime');
         
     catch ME
         Err = 4;  % ファイル保存エラー
