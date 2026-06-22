@@ -1,77 +1,77 @@
 function [ Err, Warn, Middata ] = Sim_InitializeData( CalcCondi, LogManageCondi, TableNumber, LogLevel )
-%   InitializeData�@���������� 
-%     �E�E�F�n�f�[�^�o�b�t�@���o�N�A�b�v����
-%     �E�o�b�t�@����������A
-%     �E���Z������ݒ肷��
+%   InitializeData 初期化処理
+%     ・ウェハデータバッファをバックアップし、
+%     ・バッファを初期化し、
+%     ・計算条件を設定する
 %
-%     Input args�F
-%       CalcCondi �v�Z�����\����
-%           .NumABP�@�F �G�A�o�b�O��
-%           .NumGRP  : GRP��
-%           .NumLRP  : LRP��
-%           .AreaInnerRadius�@�F �G���A�������a
-%           .AreaOuterRadius�@�F �G���A�O�����a
-%           .MinDivisor�@�F �G���A�ו������ŏ�������
-%           .MaxWidth�@: �G���A�ו��������������
-%       LogManageCondi ���O�Ǘ������\����
-%           .StorageDays : ���O�ۑ�����
-%       TableNumber  : �e�[�u���ԍ�(A=1,B=2,C=3,D=4)
+%     Input args:
+%       CalcCondi 計算条件構造体
+%           .NumABP  : エアバッグ数
+%           .NumGRP  : GRP数
+%           .NumLRP  : LRP数
+%           .AreaInnerRadius  : エリア内側半径
+%           .AreaOuterRadius  : エリア外側半径
+%           .MinDivisor  : エリア分割数最小分割数
+%           .MaxWidth : エリア分割数最大幅
+%       LogManageCondi ログ管理条件構造体
+%           .StorageDays : ログ保存日数
+%       TableNumber  : テーブル番号(A=1,B=2,C=3,D=4)
 %
 %     Output args:
-%       Err : �G���[�R�[�h(���펞:0��Ԃ�)
-%       Warn : ���[�j���O�R�[�h(���펞:0��Ԃ�)
-%       Middata : �v�Z�r������(Simulator�p�o��)
+%       Err : エラーコード(正常時:0を返す)
+%       Warn : ワーニングコード(正常時:0を返す)
+%       Middata : 計算中間データ(Simulator用出力)
 %
 
     Err = 0; 
     Warn = 0;
     Middata = [];
     
-    % ���͈����G���[�`�F�b�N
+    % 入力引数エラーチェック
     [ Err ] = KeyInErrorCheck_InitializeData( CalcCondi, LogManageCondi, TableNumber );
     if Err ~= 0, return, end
     
     StorageDays = LogManageCondi.StorageDays;
     DataReset = LogManageCondi.DataReset;
     
-    % ���[�N�t�H���_���̎擾
+    % ワークフォルダ名の取得
     [Err, WorkFolder] = GetWorkFolder();
     if Err ~= 0, return, end
     
-    % Old�f�[�^�ۑ��t�H���_���̎擾
+    % Oldデータ保存フォルダ名の取得
     [ Err, BufFolder ] = GetOldDataFolder(TableNumber );
     if Err ~= 0, return, end
   
-    % StoreData�֐��p�o�b�t�@�t�@�C�����̎擾
+    % StoreData関数用バッファファイル名の取得
     [ FileName_SD ] = GetTempFileName_SD( TableNumber );
     
-    % FeedbackPressure�֐��p�o�b�t�@�t�@�C�����̎擾
+    % FeedbackPressure関数用バッファファイル名の取得
     [ FileName_FP ] = GetTempFileName_FP( TableNumber );
     
-    % StoreData�֐��p�E�F�n�t�@�C�����w�b�_�̎擾
+    % StoreData関数用ウェハファイル名ヘッダの取得
     [ HeaderName_SD ] = GetWaferDataHeaderSD( TableNumber );
     
-    % FeedbackPressure�֐��p�E�F�n�t�@�C�����w�b�_�̎擾
+    % FeedbackPressure関数用ウェハファイル名ヘッダの取得
     [ HeaderName_FP ] = GetWaferDataHeaderFP( TableNumber );
     
-    % �g�����h�f�[�^�t�@�C�����̎擾
+    % トレンドデータファイル名の取得
     [ TrendDataFileName ] = GetTrendDataFileName( TableNumber );
     
-    % �C�x���g���O�t�@�C�����̎擾
+    % イベントログファイル名の取得
     [ EventLogFileName ] = GetEventLogFileName( TableNumber );
     
     [ FileName_GD ] = GetGatingDataFileName( TableNumber );
 
     [tempErr, tempWarn, GroupInfoFileName ] = GetGroupInfoFileName( TableNumber );
     
-    % �p�b�h�J�E���g�̎擾
+    % パッドカウント値の取得
     [ tempErr, tempWarn, PadCount ] = GetPadCount(TableNumber);
     if tempErr~=0 || tempWarn~=0
         Err = 20;
         return;
     end
     
-    % �p�b�h�����X�V
+    % パッド情報更新
     PadInfo = struct( ...
         'ValidFlg', 1, ...
         'PadCount', PadCount, ...
@@ -84,7 +84,7 @@ function [ Err, Warn, Middata ] = Sim_InitializeData( CalcCondi, LogManageCondi,
         return;
     end
     
-    % �ʎZ�p�b�h���̎擾
+    % 通算パッド情報の取得
     [ tempErr, tempWarn, TotalPadInfo ] = GetTotalPadInfo(TableNumber);
     if tempErr~=0 || tempWarn~=0
         Err = 23;
@@ -92,7 +92,7 @@ function [ Err, Warn, Middata ] = Sim_InitializeData( CalcCondi, LogManageCondi,
     end
     Middata.TotalPadInfo = TotalPadInfo;
     
-    % �p�b�h�J�E���g�X�V
+    % パッドカウント更新
     PadCount = PadCount+1;
     [ tempErr, tempWarn ] = SetPadCount(PadCount, TableNumber);
     if tempErr~=0 || tempWarn~=0
@@ -100,14 +100,14 @@ function [ Err, Warn, Middata ] = Sim_InitializeData( CalcCondi, LogManageCondi,
         return;
     end
     
-    % Data Reset���f
+    % Data Reset判定
     if ~DataReset ...
             && exist([WorkFolder FileName_SD], 'file')~=0 ...
             && exist([WorkFolder FileName_FP], 'file')~=0
         return
     end
     
-    % Old�f�[�^�ۑ��p�t�H���_�̍쐬
+    % Oldデータ保存用フォルダの作成
     if exist(BufFolder, 'dir') == 0
         status = mkdir(BufFolder);
         if status ~= 1
@@ -116,15 +116,15 @@ function [ Err, Warn, Middata ] = Sim_InitializeData( CalcCondi, LogManageCondi,
         end
     end
     
-    % �O�p�b�h�f�[�^��ۑ��t�H���_�Ɉړ�
+    % 前パッドデータを保存フォルダに移動
     [Err] = ArchiveStoredData(WorkFolder, BufFolder, FileName_SD, FileName_FP, HeaderName_SD, HeaderName_FP, TrendDataFileName, EventLogFileName, GroupInfoFileName, FileName_GD);
     if Err ~= 0, return, end
     
-    % �ۑ��t�H���_���̕ۑ����Ԃ��O�̃f�[�^���폜
+    % 保存フォルダ内の保存日数以前のデータを削除
     [Err] =  DeleteStoredData(BufFolder, StorageDays);
     if Err ~= 0, return, end
     
-    % �������p�f�[�^�̐ݒ�
+    % 初期化用データの設定
     CreatedTime = clock;
     UpdatedTime = CreatedTime;
     NumStoredData = 0;
@@ -174,7 +174,7 @@ function [ Err, Warn, Middata ] = Sim_InitializeData( CalcCondi, LogManageCondi,
     Trend_StartTime = {}; 
     Trend_EndingTime = {};
 
-    % StoreData�֐��p�o�b�t�@�t�@�C���̍쐬
+    % StoreData関数用バッファファイルの作成
     save([WorkFolder FileName_SD], 'CreatedTime', 'UpdatedTime', 'CalcCondi', 'NumStoredData', 'BufSize', ...
         'ValidFlg', 'ResultFlg', 'GroupName', 'WaferID', ...
         'PadUsedTime', ...
@@ -182,14 +182,14 @@ function [ Err, Warn, Middata ] = Sim_InitializeData( CalcCondi, LogManageCondi,
         'TotalPadUsedTime', 'TotalWaferCount', ...
         'LogLevel', 'LogManageCondi');
    
-    % FeedbackPressure�֐��p�o�b�t�@�t�@�C���̍쐬
+    % FeedbackPressure関数用バッファファイルの作成
 %     save([WorkFolder FileName_FP], 'CreatedTime', 'NumStoredData', 'BufSize', ...
 %         'WaferID', 'IniRawThick', 'SubtractThick', 'ModelInfo', 'PreThickData', 'MidData');
     save([WorkFolder FileName_FP], 'CreatedTime', 'UpdatedTime', 'NumStoredData', 'BufSize', 'WaferID');
     
     TrendData = GetDefaultTrendData();
     
-    % ���ʃt�B�[���h�̍X�V
+    % 結果フィールドの更新
     TrendData.CreatedTime = CreatedTime;
     TrendData.UpdatedTime = UpdatedTime;
     TrendData.NumStoredData = NumStoredData;
@@ -198,7 +198,7 @@ function [ Err, Warn, Middata ] = Sim_InitializeData( CalcCondi, LogManageCondi,
     
     save([WorkFolder TrendDataFileName], '-struct', 'TrendData');
     
-    % GroupData�̕ϊ�
+    % GroupDataの変換
     [tempErr, tempWarn, ExistFlag] = ExistGroupInfoFile(TableNumber);
     if tempErr == 0 && tempWarn == 0 && ExistFlag == 0
         [ tempErr, tempWarn ] = CreateGroupInfoFile(TableNumber);
@@ -237,7 +237,7 @@ function [ Err, Warn, Middata ] = Sim_InitializeData( CalcCondi, LogManageCondi,
     end
 end
 
-% �O�p�b�h�f�[�^��ۑ��t�H���_�Ɉړ�����
+% 前パッドデータを保存フォルダに移動する
 function [Err] = ArchiveStoredData(WorkFolder, BufFolder, FileName_SD, FileName_FP, HeaderName_SD, HeaderName_FP, TrendDataFileName, EventLogFileName, GroupInfoFileName, FileName_GD)
     Err = 0;
     
@@ -251,7 +251,7 @@ function [Err] = ArchiveStoredData(WorkFolder, BufFolder, FileName_SD, FileName_
     
     BufFolder = [BufFolder Year Mon Day Hr Min Sec '\'];
     
-    % �ۑ��t�H���_�̍쐬
+    % 保存フォルダの作成
     if exist(BufFolder, 'dir') == 0
         status = mkdir(BufFolder);
         if status ~= 1
@@ -260,7 +260,7 @@ function [Err] = ArchiveStoredData(WorkFolder, BufFolder, FileName_SD, FileName_
         end
     end
     
-    % StoreData�֐��p�o�b�t�@�t�@�C���̈ړ�
+    % StoreData関数用バッファファイルの移動
     if exist([WorkFolder FileName_SD], 'file') ~= 0
         status = movefile([WorkFolder FileName_SD], BufFolder);
         if status ~= 1
@@ -269,7 +269,7 @@ function [Err] = ArchiveStoredData(WorkFolder, BufFolder, FileName_SD, FileName_
         end
     end
     
-    % FeedbackPressure�֐��p�o�b�t�@�t�@�C���̈ړ�
+    % FeedbackPressure関数用バッファファイルの移動
     if exist([WorkFolder FileName_FP], 'file') ~= 0
         status = movefile([WorkFolder FileName_FP], BufFolder);
         if status ~= 1
@@ -278,7 +278,7 @@ function [Err] = ArchiveStoredData(WorkFolder, BufFolder, FileName_SD, FileName_
         end
     end
     
-    % TrendData�p�o�b�t�@�t�@�C���̈ړ�
+    % TrendData用バッファファイルの移動
     if exist([WorkFolder TrendDataFileName], 'file') ~= 0
         status = movefile([WorkFolder TrendDataFileName], BufFolder);
         if status ~= 1
@@ -302,7 +302,7 @@ function [Err] = ArchiveStoredData(WorkFolder, BufFolder, FileName_SD, FileName_
         end
     end
     
-    % �C�x���g���O�t�@�C���̈ړ�
+    % イベントログファイルの移動
     if exist([WorkFolder EventLogFileName], 'file') ~= 0
         status = movefile([WorkFolder EventLogFileName], BufFolder);
         if status ~= 1
@@ -310,7 +310,7 @@ function [Err] = ArchiveStoredData(WorkFolder, BufFolder, FileName_SD, FileName_
             return;
         end
     end
-    % GroupInfo�t�@�C���̃R�s�[
+    % GroupInfoファイルのコピー
     if exist(GroupInfoFileName, 'file') ~= 0
         status = copyfile(GroupInfoFileName, BufFolder);
         if status ~= 1
@@ -319,14 +319,14 @@ function [Err] = ArchiveStoredData(WorkFolder, BufFolder, FileName_SD, FileName_
         end
     end
     
-    %%%PadlifeModel �c��΍�
+    %%%PadlifeModel 暫定対策
     TableNumber = str2num(BufFolder(end-1));
     
     % GroupInfoDetail Copy
     GroupInfoDetailCopy(WorkFolder, BufFolder, TableNumber);
-    %%%PadlifeModel �c��΍�  
+    %%%PadlifeModel 暫定対策
     
-    % GatingData�t�@�C���̈ړ�
+    % GatingDataファイルの移動
     if exist([WorkFolder FileName_GD], 'file') ~= 0
         status = movefile([WorkFolder FileName_GD], BufFolder);
         if status ~= 1
@@ -336,7 +336,7 @@ function [Err] = ArchiveStoredData(WorkFolder, BufFolder, FileName_SD, FileName_
     end
 end
 
-% �ۑ��t�H���_���̕ۑ����Ԃ��O�̃f�[�^���폜
+% 保存フォルダ内の保存日数以前のデータを削除
 function [Err] = DeleteStoredData(BufFolder, StorageDays)
     Err = 0;
     
@@ -368,7 +368,7 @@ function [Err] = DeleteStoredData(BufFolder, StorageDays)
     end
     
 end
-%%%PadlifeModel �c��΍�
+%%%PadlifeModel 暫定対策
 function GroupInfoDetailCopy(WorkFolder, BufFolder, TableNumber)
     try
         if exist([WorkFolder 'GroupInfoDetail'], 'dir') == 0
@@ -402,4 +402,4 @@ function GroupInfoDetailCopy(WorkFolder, BufFolder, TableNumber)
         return
     end
 end
-%%%PadlifeModel �c��΍�
+%%%PadlifeModel 暫定対策

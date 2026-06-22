@@ -84,7 +84,7 @@ end
 SetAirbagNum(Default.NumABP,Default.NumGRP,Default.NumLRP);
 SetThickUnit(ITM.ThickUnit);
 
-% ‰æ–Ê‚Ì??¬
+% ï¿½ï¿½Ê‚ï¿½??ï¿½
 set(0, 'language', 'en');
 handles = CreateWindow(hObject, handles);
 
@@ -125,10 +125,10 @@ varargout{1} = handles.output;
 %%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
-%     ƒpƒ‰??[ƒ^‚Ì?‰Šú‰»
+%     ï¿½pï¿½ï¿½??[ï¿½^ï¿½ï¿½?ï¿½ï¿½ï¿½ï¿½ï¿½
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% ƒpƒ‰??[ƒ^Default’l‚ð?Ý’è
+% ï¿½pï¿½ï¿½??[ï¿½^Defaultï¿½lï¿½ï¿½?Ý’ï¿½
 function [Default, ITM] = GetDefaultParam()
     Default = [];
     ITM = [];
@@ -163,7 +163,7 @@ function [Default, ITM] = GetDefaultParam()
     Default.TableNo = Default_TableNo;
     ITM.ThickUnit = ITM_ThickUnit;
 
-% ƒpƒ‰??[ƒ^’l‚ðIniƒtƒ@ƒCƒ‹‚©‚çŽæ“¾    
+% ï¿½pï¿½ï¿½??[ï¿½^ï¿½lï¿½ï¿½Iniï¿½tï¿½@ï¿½Cï¿½ï¿½ï¿½ï¿½ï¿½ï¿½æ“¾    
 function [Default, ITM] = LoadIniSet(Default, ITM)
 
     FileName = GetInifileName();
@@ -214,11 +214,11 @@ function [Default, ITM] = LoadIniSet(Default, ITM)
 %%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
-%     ‰æ–Ê‚Ì??¬
+%     ï¿½ï¿½Ê‚ï¿½??ï¿½
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 function [handles] = CreateWindow(hObject, handles)
-    % ?ƒCƒ“‰æ–Ê‚ÌƒTƒCƒY?Ý’è
+    % ?ï¿½Cï¿½ï¿½ï¿½ï¿½Ê‚ÌƒTï¿½Cï¿½Y?Ý’ï¿½
     hParent = gcf;
     %Feature:Show_UserLevel
     set(hParent, 'Position', [0, 50, 191, 57]);
@@ -241,11 +241,11 @@ function [handles] = CreateWindow(hObject, handles)
     h = CreateControl('edit', hParent, [142, 51, 12, 1.3], 'edit_WaferID');
     set(h, 'Enable', 'inactive');
         
-    % StatusƒR?ƒ“ƒg•\Ž¦•”
+    % Statusï¿½R?ï¿½ï¿½ï¿½gï¿½\ï¿½ï¿½ï¿½ï¿½
     hdl=CreateControl('text', hParent, [0, 0, 150, 1.6], 'edt_Comment', '');
     set(hdl, 'Enable', 'inactive');
 
-    % EbaraLogo•\Ž¦•”
+    % EbaraLogoï¿½\ï¿½ï¿½ï¿½ï¿½
     axes('Parent', hParent, 'Units', 'pixel', ...
          'Position', [20, 20, 20, 30], ...
          'Tag', 'EbaraLogo');
@@ -262,15 +262,15 @@ function CreateSettingMenu(in_hParent)
 %
 % Menu Structure:
 %   Settings
-%   „¥„Ÿ„Ÿ User Level
-%   „¤„Ÿ„Ÿ Graph Settings (hidden when UserLevel = 'User')
-%       „¥„Ÿ„Ÿ Wafer Mask
-%       „    „¥„Ÿ„Ÿ Display Invalid Wafer  [checkbox]
-%       „    „¤„Ÿ„Ÿ Display Error Wafer    [checkbox]
-%       „¤„Ÿ„Ÿ Trend X axis Options
-%           „¥„Ÿ„Ÿ NumWafer             [radio - default]
-%           „¥„Ÿ„Ÿ ModelCount           [radio]
-%           „¤„Ÿ„Ÿ WaferCount           [radio]
+%   ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ User Level
+%   ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Graph Settings (hidden when UserLevel = 'User')
+%       ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Wafer Mask
+%       ï¿½ï¿½   ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Display Invalid Wafer  [checkbox]
+%       ï¿½ï¿½   ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Display Error Wafer    [checkbox]
+%       ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ Trend X axis Options
+%           ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ NumWafer             [radio - default]
+%           ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ModelCount           [radio]
+%           ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ WaferCount           [radio]
 %
 % TrendXAxisOption: 1=NumWafer, 2=ModelCount, 3=WaferCount (default=1)
 % DisplayOption: 0=None, 1=InvalidWafer, 2=ErrorWafer, 3=Both (default=0)
@@ -552,18 +552,18 @@ function CreateArealessAPCLogWindow(in_hParent)
     hP4_O_Gating = CreateControl('pushbutton', hParent4_Operate, [1, 15.5, 24, 2.6], 'pb_JudgeGating','Judge Gating',10, {@pb_JudgeGating_Callback});
     CreateControl('pushbutton', hParent4_Operate, [1, 12.5, 24, 2.6], 'pb_AnomalyDetection','Anomaly Detection',10, {@pb_AnomalyDetection_Callback});
     
-    %Gating?\?¬?û±?F?\?¬?û±ñ‚É‚æ‚éƒoƒ^ƒ“‚Ì”ñ•\Ž¦‚ð?s‚¤?BDefault‚ÍVisible On‚È‚Ì‚Å?AŠ„ˆ¤‚·‚é
+    %Gating?\?ï¿½?ï¿½ï¿½?F?\?ï¿½?ï¿½ï¿½ï¿½É‚ï¿½ï¿½oï¿½^ï¿½ï¿½ï¿½Ì”ï¿½\ï¿½ï¿½ï¿½ï¿½?sï¿½ï¿½?BDefaultï¿½ï¿½Visible Onï¿½È‚Ì‚ï¿½?Aï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
     set(hP4_O_Gating, 'Visible', 'off');
     flgGating = 0;
     if  exist('C:\FREX300X\Tools\GetConfig\GetConfig.exe', 'file') ~= 0  % 300X
-        ConfigID=2006;  %ŒÅ’è’l‚Ì‚·‚é‚Ì‚©
-        ReadConfig = system(sprintf('%s %d', 'C:\FREX300X\Tools\GetConfig\GetConfig.exe', ConfigID));% Terminal‚Å‚Ì?o—Í‹°‚ê
+        ConfigID=2006;  %ï¿½Å’ï¿½lï¿½Ì‚ï¿½ï¿½ï¿½Ì‚ï¿½
+        ReadConfig = system(sprintf('%s %d', 'C:\FREX300X\Tools\GetConfig\GetConfig.exe', ConfigID));% Terminalï¿½Å‚ï¿½?oï¿½Í‹ï¿½ï¿½ï¿½
         if ReadConfig == 1
             flgGating = 1;
         elseif ReadConfig == 0
             flgGating = 0;
         end
-    elseif  exist('C:\EBARA\APC\MATLAB\MATLABWORK\', 'file') ~= 0   % 300XA?@DLL‚ÌŒÄ‚Ñ•û‚Í‚Ü‚¾
+    elseif  exist('C:\EBARA\APC\MATLAB\MATLABWORK\', 'file') ~= 0   % 300XA?@DLLï¿½ÌŒÄ‚Ñ•ï¿½ï¿½Í‚Ü‚ï¿½
         % the way get sysconfig is not clear
         flgGating = flgGating;
     end
@@ -718,7 +718,7 @@ function CreateArealessAPCLogWindow(in_hParent)
 %%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
-%     ‰æ–Ê‘€??%
+%     ï¿½ï¿½Ê‘ï¿½??%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 function menu_DisplayOption_Callback(hObject, eventdata, optionBit)
 %MENU_DISPLAYOPTION_CALLBACK Toggle Display Option
@@ -789,7 +789,7 @@ function menu_TrendXAxisOption_Callback(hObject, eventdata, optionValue)
     UpdateMenu();
     UpdateWindow();
 
-% ??[ƒNƒtƒHƒ‹ƒ_•Ï?XŽž“®??
+% ??[ï¿½Nï¿½tï¿½Hï¿½ï¿½ï¿½_ï¿½ï¿½?Xï¿½ï¿½ï¿½ï¿½??
 function pb_ChangeWorkFolder_Callback(hObject, eventdata)
 try
     handles=guidata(gcf);
@@ -808,7 +808,7 @@ catch
     errordlg('Error happened during changing workfolder.');
 end
 
-% Updateƒ{ƒ^ƒ“‰Ÿ‰ºŽž“®??
+% Updateï¿½{ï¿½^ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½??
 function pb_UpdateGroupInfo_Callback(hObject, eventdata)
 try
     handles=guidata(gcf);
@@ -824,8 +824,24 @@ try
             if GetFormatCheck(i_tbl)
                 continue;
             end
-            %ConvertGroupInfoFile(i_tbl, 1);  % It take too much time to convert GroupInfoFile
-            [tempErr, tempWarn, ConvertedFlg] = ConvertGroupInfoFile2(i_tbl, 1);  % because setGroupInfo need save all GroupInfo every field change.
+            
+            % ä¸€ä½“åž‹GroupInfoã‚’åˆ†å‰²å½¢å¼ã«è‡ªå‹•å¤‰æ›
+            % GroupInfoãƒ•ã‚¡ã‚¤ãƒ«ãŒä¸€ä½“åž‹å½¢å¼ï¼ˆæ§‹é€ ä½“é…åˆ—ï¼‰ã®å ´åˆã€æ–°å½¢å¼ã«å¤‰æ›
+            [tempErr, tempWarn, GroupInfo] = GetGroupInfo(i_tbl, [], 'GroupName');
+            if tempErr == 0 && tempWarn == 0
+                % GroupInfoãŒæ§‹é€ ä½“é…åˆ—ï¼ˆä¸€ä½“åž‹ï¼‰ã‹ãƒã‚§ãƒƒã‚¯
+                if isstruct(GroupInfo) && numel(GroupInfo) > 0
+                    % ä¸€ä½“åž‹å½¢å¼ã‚’æ¤œå‡º â†’ è‡ªå‹•å¤‰æ›
+                    [tempErr, tempWarn] = ConvertGroupInfoToDetail(i_tbl);
+                    if tempErr == 0 && tempWarn == 0
+                        fprintf('Table %d: GroupInfo ã‚’æ–°å½¢å¼ï¼ˆåˆ†å‰²ãƒ•ã‚¡ã‚¤ãƒ«ï¼‰ã«å¤‰æ›ã—ã¾ã—ãŸ\n', i_tbl);
+                    end
+                end
+            end
+            
+            % PadLifeModelã®å¤–éƒ¨åŒ–ï¼ˆæ—¢å­˜å‡¦ç†ï¼‰
+            %ConvertGroupInfoFile(i_tbl, 1);  % å¤‰æ›ã«æ™‚é–“ãŒã‹ã‹ã‚Šã™ãŽã‚‹ãŸã‚ä½¿ç”¨ã—ãªã„
+            [tempErr, tempWarn, ConvertedFlg] = ConvertGroupInfoFile2(i_tbl, 1);  % setGroupInfoãŒæ¯Žå›žå…¨GroupInfoã‚’ä¿å­˜ã™ã‚‹å¿…è¦ãŒã‚ã‚‹ãŸã‚
             if ~ConvertedFlg, continue; end
             % Get subfolders
             OldDataPath = [WorkFolder 'OldData' num2str(i_tbl) '\'];
@@ -878,7 +894,7 @@ catch ME
     errordlg('Error happened during reloading log data.');
 end
 
-% Table‘I‘ð•Ï?XŽž“®??
+% Tableï¿½Iï¿½ï¿½ï¿½?Xï¿½ï¿½ï¿½ï¿½??
 function pum_TableNo_Callback(hObject, eventdata)
 try
     StatusComment('');
@@ -889,7 +905,7 @@ catch
     errordlg('Error happened during changing table number.');
 end
 
-% Groupname‘I‘ð•Ï?XŽž“®??
+% Groupnameï¿½Iï¿½ï¿½ï¿½?Xï¿½ï¿½ï¿½ï¿½??
 function lb_GroupNameList_Callback(hObject, eventdata)
 try
     StatusComment('');
@@ -899,7 +915,7 @@ catch
     errordlg('Error happened during selecting groupname.');
 end
 
-% ƒf?[ƒ^ƒtƒHƒ‹ƒ_‘I‘ð•Ï?XŽž“®??
+% ï¿½f?[ï¿½^ï¿½tï¿½Hï¿½ï¿½ï¿½_ï¿½Iï¿½ï¿½ï¿½?Xï¿½ï¿½ï¿½ï¿½??
 function pum_OldDataFolder_Callback(hObject, eventdata)
 try
     StatusComment('');
@@ -909,7 +925,7 @@ catch
     errordlg('Error happened during selecting data folder.');
 end
 
-% WaferID‘I‘ð•Ï?XŽž“®??
+% WaferIDï¿½Iï¿½ï¿½ï¿½?Xï¿½ï¿½ï¿½ï¿½??
 function lb_WaferList_Callback(hObject, eventdata)
 try
     StatusComment('');
@@ -918,7 +934,7 @@ catch ME
     errordlg('Error happened during selecting wafer list.');
 end
 
-% ƒpƒlƒ‹Status•Ï?XŽž“®??
+% ï¿½pï¿½lï¿½ï¿½Statusï¿½ï¿½?Xï¿½ï¿½ï¿½ï¿½??
 function SetPanelStatus_Callback(hObject, eventdata, PanelStatus)
 try
     StatusComment('');
@@ -959,7 +975,7 @@ function UpdateMenu()
         set(handles.menu_DisplayErrorWafer, 'Checked', 'off');
     end
 
-% ƒOƒ‹?[ƒvƒl?[ƒ€ƒŠƒXƒg‚Ì?X?V
+% ï¿½Oï¿½ï¿½?[ï¿½vï¿½l?[ï¿½ï¿½ï¿½ï¿½ï¿½Xï¿½gï¿½ï¿½?X?V
 function UpdateGroupNameList()
     handles=guidata(gcf);
 
@@ -993,7 +1009,7 @@ function UpdateGroupNameList()
     if ~isequal(GroupNameList, tempGroupNameList)
         set(handles.lb_GroupNameList, 'String', GroupNameList, 'Value', 1);
     end
-% DataƒtƒHƒ‹ƒ_?AWaferIDƒŠƒXƒg‚Ì?X?V
+% Dataï¿½tï¿½Hï¿½ï¿½ï¿½_?AWaferIDï¿½ï¿½ï¿½Xï¿½gï¿½ï¿½?X?V
 function UpdateWaferList()  
     global MAXBUFSIZE
     
@@ -1034,7 +1050,7 @@ function UpdateWaferList()
         WorkFolder = [WorkFolder 'OldData' num2str(TableNo) '\' str_OldDataFolder '\'];
     end
 
-    % SD(StoreData)ƒf?[ƒ^ƒtƒ@ƒCƒ‹‚Ì“Ç‚Ý?o‚µ
+    % SD(StoreData)ï¿½f?[ï¿½^ï¿½tï¿½@ï¿½Cï¿½ï¿½ï¿½Ì“Ç‚ï¿½?oï¿½ï¿½
     tempFileName_SD = GetTempFileName_SD( TableNo );
     FileName_SD = [WorkFolder tempFileName_SD];
     if exist(FileName_SD, 'file') == 0
@@ -1078,7 +1094,7 @@ function UpdateWaferList()
         set(handles.lb_WaferList, 'String', WaferIDList, 'Value', 1);
     end
 
-% ƒf?[ƒ^•\Ž¦ƒpƒlƒ‹‚Ì?X?V    
+% ï¿½f?[ï¿½^ï¿½\ï¿½ï¿½ï¿½pï¿½lï¿½ï¿½ï¿½ï¿½?X?V    
 function UpdateWindow() 
     handles = guidata(gcf);
     handles.hLine1 = [];
@@ -1202,10 +1218,10 @@ function UpdateWindow()
 %% 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
-%     TrendDataƒpƒlƒ‹‚Ì•\Ž¦
+%     TrendDataï¿½pï¿½lï¿½ï¿½ï¿½Ì•\ï¿½ï¿½
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% Trend Dataƒpƒlƒ‹‚Ì?X?V
+% Trend Dataï¿½pï¿½lï¿½ï¿½ï¿½ï¿½?X?V
 function [handles] = UpdateTrendDataWindow(handles)
     
     set(handles.pb_ExportTrendData, 'Enable', 'off');
@@ -1257,9 +1273,9 @@ function [handles] = UpdateTrendDataWindow(handles)
     
     handles = ShowTrendData(handles, WorkFolder, TableNo, strWaferIDList, SelWaferIDList);
 
-% Trend Data‚Ì•\Ž¦
+% Trend Dataï¿½Ì•\ï¿½ï¿½
 function [handles] = ShowTrendData(handles, WorkFolder, TableNo, WaferIDList, SelWaferIDList)         
-    % TrendDataƒtƒ@ƒCƒ‹‚Ì“Ç‚Ý?o‚µ
+    % TrendDataï¿½tï¿½@ï¿½Cï¿½ï¿½ï¿½Ì“Ç‚ï¿½?oï¿½ï¿½
     FileName_TrendData = GetTrendDataFileName(TableNo);
     FileName_TrendData = [WorkFolder FileName_TrendData];
     if exist(FileName_TrendData, 'file') == 0
@@ -1378,7 +1394,7 @@ function [handles] = ShowTrendData(handles, WorkFolder, TableNo, WaferIDList, Se
         handles = UpdateTrendDataGraph(handles, i_graph);
     end
 
-% TrendDataƒOƒ‰ƒt•\Ž¦??Ú•Ï?XŽž“®??   
+% TrendDataï¿½Oï¿½ï¿½ï¿½tï¿½\ï¿½ï¿½??Ú•ï¿½?Xï¿½ï¿½ï¿½ï¿½??   
 function pum_TrendData_Callback(hObject, eventdata, graphno)
 try
     handles = guidata(gcf);
@@ -1388,7 +1404,7 @@ catch
     errordlg('Error happened during showing trend data graph.');
 end
 
-% TrendDataŒvŽZŒ‹‰Ê‚Ì•Û??ƒ‚ƒŠŠÇ?
+% TrendDataï¿½vï¿½Zï¿½ï¿½ï¿½Ê‚Ì•ï¿½??ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½?
 function ClearTrendData()
     funcTrendData(0);
 
@@ -1619,7 +1635,7 @@ function ClearTrendDataWindow(handles)
     cla(handles.grp_TrendData1, 'reset');
     cla(handles.grp_TrendData2, 'reset');
     
-% ƒgƒŒƒ“ƒhƒf?[ƒ^ƒtƒ@ƒCƒ‹?o—Íƒ{ƒ^ƒ“‰Ÿ‰ºŽž“®??   
+% ï¿½gï¿½ï¿½ï¿½ï¿½ï¿½hï¿½f?[ï¿½^ï¿½tï¿½@ï¿½Cï¿½ï¿½?oï¿½Íƒ{ï¿½^ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½??   
 function pb_ExportTrendData_Callback(hObject, eventdata)
 try
     handles=guidata(gcf);
@@ -1737,7 +1753,7 @@ end
 %% 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
-%     WaferDataƒpƒlƒ‹‚Ì•\Ž¦
+%     WaferDataï¿½pï¿½lï¿½ï¿½ï¿½Ì•\ï¿½ï¿½
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 function [handles] = UpdateWaferDataWindow(handles)   
@@ -1894,7 +1910,7 @@ function [handles] = UpdateWaferDataWindow(handles)
                     SubtractThick = zeros(CalcCondi.NumABP, 1);
                 end
                 
-                % CMPƒ‚ƒfƒ‹(DOE‰ž“šŒW??‚Ì“Ç?o‚µ
+                % CMPï¿½ï¿½ï¿½fï¿½ï¿½(DOEï¿½ï¿½ï¿½ï¿½ï¿½W??ï¿½Ì“ï¿½?oï¿½ï¿½
                 GroupName = get(handles.edit_GroupName, 'String');
                 [ dmy, dmy, CMPModel ] = GetCMPModelAPC(GroupName, TableNo);
                 if ~isempty(CMPModel)
@@ -1970,7 +1986,7 @@ function [handles] = UpdateWaferDataWindow(handles)
     end
     
 function [handles] = ShowWaferData(handles, WorkFolder, TableNo, SelWaferIDList)
-    % SD(StoreData)ƒf?[ƒ^ƒtƒ@ƒCƒ‹‚Ì“Ç‚Ý?o‚µ
+    % SD(StoreData)ï¿½f?[ï¿½^ï¿½tï¿½@ï¿½Cï¿½ï¿½ï¿½Ì“Ç‚ï¿½?oï¿½ï¿½
     tempFileName_SD = GetTempFileName_SD( TableNo );
     FileName_SD = [WorkFolder tempFileName_SD];
     if exist(FileName_SD, 'file') == 0
@@ -1997,7 +2013,7 @@ function [handles] = ShowWaferData(handles, WorkFolder, TableNo, SelWaferIDList)
         return
     end
     
-    % FP(FeedbackPressure)ƒf?[ƒ^ƒtƒ@ƒCƒ‹‚Ì“Ç‚Ý?o‚µ
+    % FP(FeedbackPressure)ï¿½f?[ï¿½^ï¿½tï¿½@ï¿½Cï¿½ï¿½ï¿½Ì“Ç‚ï¿½?oï¿½ï¿½
     tempFileName_FP = GetTempFileName_FP( TableNo );
     FileName_FP = [WorkFolder tempFileName_FP];
     if exist(FileName_FP, 'file') ~= 0
@@ -2757,8 +2773,8 @@ function pb_AddToPadLifeModel_Callback(hObject, eventdata)
     end
 
 function [ Err, Warn ] = AddPadLifeModelData( GroupName, ModelData, CalcCondi, TableNumber )
-%ADDPADLIFEMODELDATA ‚±‚ÌŠÖ?”‚ÌŠT—v‚ð‚±‚±‚É‹L?q
-%   ?Ú?×?à–¾‚ð‚±‚±‚É‹L?q
+%ADDPADLIFEMODELDATA ï¿½ï¿½ï¿½ÌŠï¿½?ï¿½ï¿½ÌŠTï¿½vï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É‹L?q
+%   ?ï¿½?ï¿½?ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É‹L?q
 
     [ Err, Warn, PadLifeModel ] = GetPadLifeModel(GroupName, TableNumber);
     if Err~=0 || Warn~=0
@@ -2950,11 +2966,11 @@ function ActivateDOEAnalyzer()
         PostPoint = WaferData.PostPoint;
         PostThickness = WaferData.PostThickness;
         
-        % PreThickness‚Ì•ÏŠ·
+        % PreThicknessï¿½Ì•ÏŠï¿½
         [PreRadius, PreThickness] = ConvertThicknessTable(PrePoint, PreThickness);
         if isempty(PreRadius), return, end
         
-        % PostThickness‚Ì•ÏŠ·
+        % PostThicknessï¿½Ì•ÏŠï¿½
         [PostRadius, PostThickness] = ConvertThicknessTable(PostPoint, PostThickness);
         if isempty(PreRadius), return, end
         
@@ -3092,7 +3108,7 @@ catch
     errordlg('Error happened during showing referenced wafer list.');
 end
 
-% Wafer?û±ñ•\Ž¦ƒpƒlƒ‹‚ðƒNƒŠƒA    
+% Wafer?ï¿½ï¿½ï¿½\ï¿½ï¿½ï¿½pï¿½lï¿½ï¿½ï¿½ï¿½ï¿½Nï¿½ï¿½ï¿½A    
 function ClearWaferInformation(handles)    
     [MaxNumABP, MaxNumGRP, MaxNumLRP] = GetAirbagNum();
     [NumABP, NumGRP, NumLRP] = GetAirbagNum(GetTableNo(), GetOldDataFolder());
@@ -3227,7 +3243,7 @@ function ShowWaferInformation(handles, WorkFolder, TableNo, WaferIDList)
 %         end
 %     end
     
-    % TrendDataƒtƒ@ƒCƒ‹‚Ì“Ç‚Ý?o‚µ
+    % TrendDataï¿½tï¿½@ï¿½Cï¿½ï¿½ï¿½Ì“Ç‚ï¿½?oï¿½ï¿½
     FileName_TrendData = GetTrendDataFileName(TableNo);
     FileName_TrendData = [WorkFolder FileName_TrendData];
     data = load(FileName_TrendData, 'NumStoredData', 'BufSize', 'WaferID', ...
@@ -3579,7 +3595,7 @@ end
 %%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
-%   GroupInformation Window‚Ì•\Ž¦
+%   GroupInformation Windowï¿½Ì•\ï¿½ï¿½
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 function handles = UpdateGroupInfoWindow(handles)
@@ -4155,7 +4171,7 @@ try
     [NumABP, NumGRP, NumLRP] = GetAirbagNum(TableNo);
     NumPress = NumABP + NumGRP + NumLRP;
     
-    [fname, dpath, FilterIndex] = uigetfile({'*.csv', 'csvƒtƒ@ƒCƒ‹'}, 'Load Arealess Model Data', DataFolder);
+    [fname, dpath, FilterIndex] = uigetfile({'*.csv', 'csvï¿½tï¿½@ï¿½Cï¿½ï¿½'}, 'Load Arealess Model Data', DataFolder);
     
     if FilterIndex == 1
         fid = fopen([dpath fname], 'r');
@@ -4423,7 +4439,7 @@ try
         end
     end
 
-    [fname, dpath, FilterIndex] = uigetfile({'*.csv', 'csvƒtƒ@ƒCƒ‹'}, 'Load Pad Life Model Data', DataFolder);
+    [fname, dpath, FilterIndex] = uigetfile({'*.csv', 'csvï¿½tï¿½@ï¿½Cï¿½ï¿½'}, 'Load Pad Life Model Data', DataFolder);
     
     if FilterIndex == 1
         [NumABP, NumGRP, NumLRP] = GetAirbagNum(TableNo);
@@ -4772,7 +4788,7 @@ catch
     errordlg('Error happened during exporting Pad Life Model data.');
 end    
     
-%% CMP Model Window‚Ì•\Ž¦
+%% CMP Model Windowï¿½Ì•\ï¿½ï¿½
 function handles = UpdateCMPModelWindow(handles, Status)
     
     cla(handles.grp_CMPModel, 'reset');
@@ -5073,10 +5089,10 @@ function UpdateGraphRange(handles)
 %%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
-%   •Û??ƒ‚ƒŠ?§Œä•”
+%   ï¿½ï¿½??ï¿½ï¿½ï¿½ï¿½?ï¿½ï¿½ä•”
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%%% PoliƒŒƒVƒsƒGƒAƒoƒbƒO?”‚ÌƒAƒNƒZƒXŠÖ??
+%%%%% Poliï¿½ï¿½ï¿½Vï¿½sï¿½Gï¿½Aï¿½oï¿½bï¿½O?ï¿½ï¿½ÌƒAï¿½Nï¿½Zï¿½Xï¿½ï¿½??
 function SetAirbagNum(in_airbagnum, in_grpnum, in_lrpnum)
 switch nargin
     case 1
@@ -5172,7 +5188,7 @@ switch in_mode
         out_lrpnum = LrpNump;
 end
 
-% GRP‚Ì–¼?ÌŽæ“¾
+% GRPï¿½Ì–ï¿½?ÌŽæ“¾
 function [out_grpname] = GetGrpName(in_grpno, in_TableNo, strOldDataFolder)
 if nargin == 1
     [airbagnum, grpnum, lrpnum] = GetAirbagNum();
@@ -5195,7 +5211,7 @@ if in_grpno >=2
     out_grpname = [out_grpname num2str(in_grpno)];
 end
 
-% LRP‚Ì–¼?ÌŽæ“¾
+% LRPï¿½Ì–ï¿½?ÌŽæ“¾
 function [out_lrpname] = GetLrpName(in_lrpno, in_TableNo, strOldDataFolder)
 if nargin == 1
     [airbagnum, grpnum, lrpnum] = GetAirbagNum();
@@ -5307,7 +5323,7 @@ function [out_ReferencedWafer] = funcReferencedWafer(in_mode, in_ReferencedWafer
             out_ReferencedWafer = p_ReferencedWafer;
     end
     
-% Table?û±ñŽæ“¾    
+% Table?ï¿½ï¿½ï¿½æ“¾    
 function [TableStr] = TableNo2Str(TableNo)
     switch TableNo
         case 1
@@ -5382,18 +5398,18 @@ function [out_InifileName] = funcInifileName(in_mode, in_InifileName)
     end
     
 function SetDataFolder( in_DataFolder )
-%SETWORKFOLDER ‚±‚ÌŠÖ?”‚ÌŠT—v‚ð‚±‚±‚É‹L?q
-%   ?Ú?×?à–¾‚ð‚±‚±‚É‹L?q
+%SETWORKFOLDER ï¿½ï¿½ï¿½ÌŠï¿½?ï¿½ï¿½ÌŠTï¿½vï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É‹L?q
+%   ?ï¿½?ï¿½?ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É‹L?q
     funcDataFolder( 1, in_DataFolder );
 
 function [out_DataFolder] = GetDataFolder()
-%SETWORKFOLDER ‚±‚ÌŠÖ?”‚ÌŠT—v‚ð‚±‚±‚É‹L?q
-%   ?Ú?×?à–¾‚ð‚±‚±‚É‹L?q
+%SETWORKFOLDER ï¿½ï¿½ï¿½ÌŠï¿½?ï¿½ï¿½ÌŠTï¿½vï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É‹L?q
+%   ?ï¿½?ï¿½?ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É‹L?q
     [out_DataFolder] = funcDataFolder( 2 );    
     
 function [ out_DataFolder ] = funcDataFolder( in_mode, in_DataFolder )
-%FUNCWORKFOLDER ‚±‚ÌŠÖ?”‚ÌŠT—v‚ð‚±‚±‚É‹L?q
-%   ?Ú?×?à–¾‚ð‚±‚±‚É‹L?q
+%FUNCWORKFOLDER ï¿½ï¿½ï¿½ÌŠï¿½?ï¿½ï¿½ÌŠTï¿½vï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É‹L?q
+%   ?ï¿½?ï¿½?ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½É‹L?q
     persistent p_DataFolder
     
     out_DataFolder = '';
@@ -5406,7 +5422,7 @@ function [ out_DataFolder ] = funcDataFolder( in_mode, in_DataFolder )
             out_DataFolder = p_DataFolder;
     end
 
-% Panel Status‚Ì?Ý’è    
+% Panel Statusï¿½ï¿½?Ý’ï¿½    
 function SetPanelStatus(in_PanelStatus)
     funcPanelStatus(1, in_PanelStatus);
     
