@@ -821,22 +821,30 @@ try
     for i_tbl = 1:4
         [ Err, Warn, ExistFlag ] = ExistGroupInfoFile( i_tbl );
         if ExistFlag == 1
-            if GetFormatCheck(i_tbl)
-                continue;
-            end
-            
-            % 一体型GroupInfoを分割形式に自動変換
+            % 一体型GroupInfoを分割形式に自動変換（最優先で実行）
             % GroupInfoファイルが一体型形式（構造体配列）の場合、新形式に変換
-            [tempErr, tempWarn, GroupInfo] = GetGroupInfo(i_tbl, [], 'GroupName');
+            [tempErr, tempWarn, GroupInfo] = GetGroupInfo(i_tbl);
             if tempErr == 0 && tempWarn == 0
-                % GroupInfoが構造体配列（一体型）かチェック
-                if isstruct(GroupInfo) && numel(GroupInfo) > 0
-                    % 一体型形式を検出 → 自動変換
-                    [tempErr, tempWarn] = ConvertGroupInfoToDetail(i_tbl);
-                    if tempErr == 0 && tempWarn == 0
-                        fprintf('Table %d: GroupInfo を新形式（分割ファイル）に変換しました\n', i_tbl);
+                % GroupInfoが旧形式（一体型）かチェック
+                % 旧形式: フィールドが複数存在
+                % 新形式: GroupNameフィールドのみ
+                if isstruct(GroupInfo) == 1
+                    fields = fieldnames(GroupInfo(1));
+                    % フィールドが2つ以上ある場合は旧形式（一体型）→ 変換必要
+                    if numel(fields) > 1
+                        [tempErr, tempWarn] = ConvertGroupInfoToDetail(i_tbl);
+                        if tempErr == 0 && tempWarn == 0
+                            fprintf('Table %d: GroupInfo を新形式（分割ファイル）に変換しました\n', i_tbl);
+                            % 変換後のデータを再ロード（ファイルとメモリの一貫性を保つ）
+                            [tempErr, tempWarn, GroupInfo] = GetGroupInfo(i_tbl);
+                        end
                     end
                 end
+            end
+            
+            % フォーマットチェック済みの場合は以降の処理をスキップ
+            if GetFormatCheck(i_tbl)
+                continue;
             end
             
             % PadLifeModelの外部化（既存処理）

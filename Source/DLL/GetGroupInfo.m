@@ -56,38 +56,26 @@ function [ Err, Warn, GroupInfo ] = GetGroupInfo( TableNumber, FieldName, GroupN
     NumGroupInfo = numel(tempGroupInfo);
     
     % 新形式か旧形式かを判別
-    % 新形式の場合、GroupInfoはGroupName配列のみ、または構造体配列だがフィールドが少ない
+    % 新形式: GroupNameフィールドのみの構造体配列
+    % 旧形式: 全フィールドを含む構造体配列
     isNewFormat = false;
-    if NumGroupInfo > 0
-        % GroupInfoが文字列セル配列の場合は新形式
-        if iscell(tempGroupInfo) && ischar(tempGroupInfo{1})
-            isNewFormat = true;
-        % 構造体配列で、GroupName以外のフィールドが空または存在しない場合は新形式
-        elseif isstruct(tempGroupInfo)
-            % 最初の非空グループをチェック
-            for i = 1:NumGroupInfo
-                if ~isempty(tempGroupInfo(i).GroupName)
-                    % GroupName以外のフィールドをチェック
-                    fields = fieldnames(tempGroupInfo(i));
-                    nonEmptyCount = 0;
-                    for j = 1:numel(fields)
-                        if ~strcmp(fields{j}, 'GroupName') && ~isempty(tempGroupInfo(i).(fields{j}))
-                            nonEmptyCount = nonEmptyCount + 1;
-                        end
-                    end
-                    % GroupName以外のフィールドがほぼ空の場合は新形式
-                    if nonEmptyCount == 0
-                        isNewFormat = true;
-                    end
-                    break;
+    if NumGroupInfo > 0 && isstruct(tempGroupInfo)
+        % 最初の非空グループをチェック
+        for i = 1:NumGroupInfo
+            if ~isempty(tempGroupInfo(i).GroupName)
+                fields = fieldnames(tempGroupInfo(i));
+                % フィールド数が1つでGroupNameのみの場合は新形式
+                if numel(fields) == 1 && strcmp(fields{1}, 'GroupName')
+                    isNewFormat = true;
                 end
+                break;
             end
         end
     end
     
     % 旧形式（一体型）の場合は従来のロジック
     if ~isNewFormat
-        if exist('FieldName', 'var') == 1
+        if exist('FieldName', 'var') == 1 && ~isempty(FieldName)
             if isfield(tempGroupInfo, FieldName) == 1
                 GroupInfo = cell(NumGroupInfo, 1);
                 for i_data = 1:NumGroupInfo
@@ -104,14 +92,10 @@ function [ Err, Warn, GroupInfo ] = GetGroupInfo( TableNumber, FieldName, GroupN
     end
     
     % 新形式（分割ファイル）の場合
-    % GroupName一覧を抽出
-    if iscell(tempGroupInfo)
-        GroupNameList = tempGroupInfo;
-    else
-        GroupNameList = cell(NumGroupInfo, 1);
-        for i = 1:NumGroupInfo
-            GroupNameList{i} = tempGroupInfo(i).GroupName;
-        end
+    % GroupName一覧を抽出（構造体配列からcell配列に変換）
+    GroupNameList = cell(NumGroupInfo, 1);
+    for i = 1:NumGroupInfo
+        GroupNameList{i} = tempGroupInfo(i).GroupName;
     end
     
     % GroupNameのみ取得の場合（高速パス）

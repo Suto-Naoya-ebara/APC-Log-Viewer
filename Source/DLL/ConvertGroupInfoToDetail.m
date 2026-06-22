@@ -50,11 +50,15 @@ function [Err, Warn] = ConvertGroupInfoToDetail(TableNumber)
         data = load(GroupInfoFileName);
         
         % 既に新形式かチェック
-        % 新形式の場合、GroupName配列が空（個別ファイルに移行済み）
-        if isempty(data.GroupInfo)
-            % 既に変換済み
-            Warn = 1;
-            return
+        % 新形式の場合、GroupInfoはGroupNameフィールドのみの構造体配列
+        if isstruct(data.GroupInfo) == 1
+            fields = fieldnames(data.GroupInfo(1));
+            % GroupNameフィールドのみ存在する場合は新形式
+            if numel(fields) == 1 && strcmp(fields{1}, 'GroupName')
+                % 既に変換済み
+                Warn = 1;
+                return
+            end
         end
         
         % 一体型形式の場合、GroupName配列が構造体配列
@@ -114,12 +118,17 @@ function [Err, Warn] = ConvertGroupInfoToDetail(TableNumber)
         % 空のセルを削除
         GroupNameList = GroupNameList(~cellfun(@isempty, GroupNameList));
         
-        % インデックスファイル作成（GroupName配列のみ）
-        GroupInfo = GroupNameList;  % cell配列として保存
+        % インデックスファイル作成（GroupNameフィールドのみの構造体配列）
+        % 新形式: 構造体配列でGroupNameのみ保持、他フィールドは個別ファイルに分離
+        GroupInfo = repmat(struct('GroupName', ''), numel(GroupNameList), 1);
+        for i = 1:numel(GroupNameList)
+            GroupInfo(i).GroupName = GroupNameList{i};
+        end
+        
         CreatedTime = data.CreatedTime;
         UpdatedTime = datestr(now, 'yyyy-mm-dd HH:MM:SS');
         
-        % 新形式で保存
+        % 新形式で保存（構造体配列、GroupNameのみ）
         save(GroupInfoFileName, 'GroupInfo', 'CreatedTime', 'UpdatedTime');
         
         % 変換ログを記録
