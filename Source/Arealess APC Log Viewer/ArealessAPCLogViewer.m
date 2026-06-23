@@ -1,4 +1,4 @@
-function varargout = ArealessAPCLogViewer(varargin)
+﻿function varargout = ArealessAPCLogViewer(varargin)
 % AREALESSAPCLOGVIEWER M-file for ArealessAPCLogViewer.fig
 %      AREALESSAPCLOGVIEWER, by itself, creates a new AREALESSAPCLOGVIEWER or raises the existing
 %      singleton*.
@@ -84,7 +84,7 @@ end
 SetAirbagNum(Default.NumABP,Default.NumGRP,Default.NumLRP);
 SetThickUnit(ITM.ThickUnit);
 
-% ��ʂ�??�
+% 画面初期化
 set(0, 'language', 'en');
 handles = CreateWindow(hObject, handles);
 
@@ -125,10 +125,10 @@ varargout{1} = handles.output;
 %%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
-%     �p��??[�^��?�����
+%     パラメータ初期化
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% �p��??[�^Default�l��?ݒ�
+% パラメータDefault値の設定
 function [Default, ITM] = GetDefaultParam()
     Default = [];
     ITM = [];
@@ -163,7 +163,7 @@ function [Default, ITM] = GetDefaultParam()
     Default.TableNo = Default_TableNo;
     ITM.ThickUnit = ITM_ThickUnit;
 
-% �p��??[�^�l��Ini�t�@�C������擾    
+% パラメータ値をIniファイルから取得
 function [Default, ITM] = LoadIniSet(Default, ITM)
 
     FileName = GetInifileName();
@@ -214,11 +214,11 @@ function [Default, ITM] = LoadIniSet(Default, ITM)
 %%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
-%     ��ʂ�??�
+%     画面作成
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 function [handles] = CreateWindow(hObject, handles)
-    % ?�C����ʂ̃T�C�Y?ݒ�
+    % メイン画面のサイズ設定
     hParent = gcf;
     %Feature:Show_UserLevel
     set(hParent, 'Position', [0, 50, 191, 57]);
@@ -241,11 +241,11 @@ function [handles] = CreateWindow(hObject, handles)
     h = CreateControl('edit', hParent, [142, 51, 12, 1.3], 'edit_WaferID');
     set(h, 'Enable', 'inactive');
         
-    % Status�R?���g�\����
+    % Statusコメント表示
     hdl=CreateControl('text', hParent, [0, 0, 150, 1.6], 'edt_Comment', '');
     set(hdl, 'Enable', 'inactive');
 
-    % EbaraLogo�\����
+    % EbaraLogo表示
     axes('Parent', hParent, 'Units', 'pixel', ...
          'Position', [20, 20, 20, 30], ...
          'Tag', 'EbaraLogo');
@@ -262,15 +262,15 @@ function CreateSettingMenu(in_hParent)
 %
 % Menu Structure:
 %   Settings
-%   ������ User Level
-%   ������ Graph Settings (hidden when UserLevel = 'User')
-%       ������ Wafer Mask
-%       ��   ������ Display Invalid Wafer  [checkbox]
-%       ��   ������ Display Error Wafer    [checkbox]
-%       ������ Trend X axis Options
-%           ������ NumWafer             [radio - default]
-%           ������ ModelCount           [radio]
-%           ������ WaferCount           [radio]
+%   ├── User Level
+%   └── Graph Settings (hidden when UserLevel = 'User')
+%       ├── Wafer Mask
+%       │   ├── Display Invalid Wafer  [checkbox]
+%       │   └── Display Error Wafer    [checkbox]
+%       └── Trend X axis Options
+%           ├── NumWafer             [radio - default]
+%           ├── ModelCount           [radio]
+%           └── WaferCount           [radio]
 %
 % TrendXAxisOption: 1=NumWafer, 2=ModelCount, 3=WaferCount (default=1)
 % DisplayOption: 0=None, 1=InvalidWafer, 2=ErrorWafer, 3=Both (default=0)
@@ -552,18 +552,18 @@ function CreateArealessAPCLogWindow(in_hParent)
     hP4_O_Gating = CreateControl('pushbutton', hParent4_Operate, [1, 15.5, 24, 2.6], 'pb_JudgeGating','Judge Gating',10, {@pb_JudgeGating_Callback});
     CreateControl('pushbutton', hParent4_Operate, [1, 12.5, 24, 2.6], 'pb_AnomalyDetection','Anomaly Detection',10, {@pb_AnomalyDetection_Callback});
     
-    %Gating?\?�?��?F?\?�?���ɂ��o�^���̔�\����?s��?BDefault��Visible On�Ȃ̂�?A��������
+    % Gating判定ボタンは設定により表示/非表示を切り替える。DefaultはVisible Offなので、以下で判定
     set(hP4_O_Gating, 'Visible', 'off');
     flgGating = 0;
     if  exist('C:\FREX300X\Tools\GetConfig\GetConfig.exe', 'file') ~= 0  % 300X
-        ConfigID=2006;  %�Œ�l�̂���̂�
-        ReadConfig = system(sprintf('%s %d', 'C:\FREX300X\Tools\GetConfig\GetConfig.exe', ConfigID));% Terminal�ł�?o�͋���
+        ConfigID=2006;  % 固定値のみ対応
+        ReadConfig = system(sprintf('%s %d', 'C:\FREX300X\Tools\GetConfig\GetConfig.exe', ConfigID));% Terminalでの出力結果
         if ReadConfig == 1
             flgGating = 1;
         elseif ReadConfig == 0
             flgGating = 0;
         end
-    elseif  exist('C:\EBARA\APC\MATLAB\MATLABWORK\', 'file') ~= 0   % 300XA?@DLL�̌Ăѕ��͂܂�
+    elseif  exist('C:\EBARA\APC\MATLAB\MATLABWORK\', 'file') ~= 0   % 300XA機種：DLLの呼び出し方法は未定
         % the way get sysconfig is not clear
         flgGating = flgGating;
     end
@@ -718,7 +718,8 @@ function CreateArealessAPCLogWindow(in_hParent)
 %%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
-%     ��ʑ�??%
+%     画面操作
+%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 function menu_DisplayOption_Callback(hObject, eventdata, optionBit)
 %MENU_DISPLAYOPTION_CALLBACK Toggle Display Option
@@ -789,7 +790,7 @@ function menu_TrendXAxisOption_Callback(hObject, eventdata, optionValue)
     UpdateMenu();
     UpdateWindow();
 
-% ??[�N�t�H���_��?X����??
+% ワークフォルダ変更ボタン
 function pb_ChangeWorkFolder_Callback(hObject, eventdata)
 try
     handles=guidata(gcf);
@@ -808,7 +809,7 @@ catch
     errordlg('Error happened during changing workfolder.');
 end
 
-% Update�{�^����������??
+% Updateボタン押下時の処理
 function pb_UpdateGroupInfo_Callback(hObject, eventdata)
 try
     handles=guidata(gcf);
@@ -902,7 +903,7 @@ catch ME
     errordlg('Error happened during reloading log data.');
 end
 
-% Table�I���?X����??
+% Table選択変更時の処理
 function pum_TableNo_Callback(hObject, eventdata)
 try
     StatusComment('');
@@ -913,7 +914,7 @@ catch
     errordlg('Error happened during changing table number.');
 end
 
-% Groupname�I���?X����??
+% Groupname選択変更時の処理
 function lb_GroupNameList_Callback(hObject, eventdata)
 try
     StatusComment('');
@@ -923,7 +924,7 @@ catch
     errordlg('Error happened during selecting groupname.');
 end
 
-% �f?[�^�t�H���_�I���?X����??
+% データフォルダ選択変更時の処理
 function pum_OldDataFolder_Callback(hObject, eventdata)
 try
     StatusComment('');
@@ -933,7 +934,7 @@ catch
     errordlg('Error happened during selecting data folder.');
 end
 
-% WaferID�I���?X����??
+% WaferID選択変更時の処理
 function lb_WaferList_Callback(hObject, eventdata)
 try
     StatusComment('');
@@ -942,7 +943,7 @@ catch ME
     errordlg('Error happened during selecting wafer list.');
 end
 
-% �p�l��Status��?X����??
+% パネルStatus変更時の処理
 function SetPanelStatus_Callback(hObject, eventdata, PanelStatus)
 try
     StatusComment('');
@@ -983,7 +984,7 @@ function UpdateMenu()
         set(handles.menu_DisplayErrorWafer, 'Checked', 'off');
     end
 
-% �O��?[�v�l?[�����X�g��?X?V
+% グループネームリストを更新
 function UpdateGroupNameList()
     handles=guidata(gcf);
 
@@ -1017,7 +1018,7 @@ function UpdateGroupNameList()
     if ~isequal(GroupNameList, tempGroupNameList)
         set(handles.lb_GroupNameList, 'String', GroupNameList, 'Value', 1);
     end
-% Data�t�H���_?AWaferID���X�g��?X?V
+% DataフォルダとWaferIDリストを更新
 function UpdateWaferList()  
     global MAXBUFSIZE
     
@@ -1058,7 +1059,7 @@ function UpdateWaferList()
         WorkFolder = [WorkFolder 'OldData' num2str(TableNo) '\' str_OldDataFolder '\'];
     end
 
-    % SD(StoreData)�f?[�^�t�@�C���̓ǂ�?o��
+    % SD(StoreData)データファイルの読み出し
     tempFileName_SD = GetTempFileName_SD( TableNo );
     FileName_SD = [WorkFolder tempFileName_SD];
     if exist(FileName_SD, 'file') == 0
@@ -1102,7 +1103,7 @@ function UpdateWaferList()
         set(handles.lb_WaferList, 'String', WaferIDList, 'Value', 1);
     end
 
-% �f?[�^�\���p�l����?X?V    
+% データ表示パネルを更新
 function UpdateWindow() 
     handles = guidata(gcf);
     handles.hLine1 = [];
@@ -1226,10 +1227,10 @@ function UpdateWindow()
 %% 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
-%     TrendData�p�l���̕\��
+%     TrendDataパネルの表示
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-% Trend Data�p�l����?X?V
+% Trend Dataパネルを更新
 function [handles] = UpdateTrendDataWindow(handles)
     
     set(handles.pb_ExportTrendData, 'Enable', 'off');
@@ -1281,9 +1282,9 @@ function [handles] = UpdateTrendDataWindow(handles)
     
     handles = ShowTrendData(handles, WorkFolder, TableNo, strWaferIDList, SelWaferIDList);
 
-% Trend Data�̕\��
+% Trend Dataの表示
 function [handles] = ShowTrendData(handles, WorkFolder, TableNo, WaferIDList, SelWaferIDList)         
-    % TrendData�t�@�C���̓ǂ�?o��
+    % TrendDataファイルの読み出し
     FileName_TrendData = GetTrendDataFileName(TableNo);
     FileName_TrendData = [WorkFolder FileName_TrendData];
     if exist(FileName_TrendData, 'file') == 0
@@ -1402,7 +1403,7 @@ function [handles] = ShowTrendData(handles, WorkFolder, TableNo, WaferIDList, Se
         handles = UpdateTrendDataGraph(handles, i_graph);
     end
 
-% TrendData�O���t�\��??ڕ�?X����??   
+% TrendDataグラフ表示項目変更時の処理
 function pum_TrendData_Callback(hObject, eventdata, graphno)
 try
     handles = guidata(gcf);
@@ -1412,7 +1413,7 @@ catch
     errordlg('Error happened during showing trend data graph.');
 end
 
-% TrendData�v�Z���ʂ̕�??������?
+% TrendData計算結果の保存確認
 function ClearTrendData()
     funcTrendData(0);
 
@@ -1643,7 +1644,7 @@ function ClearTrendDataWindow(handles)
     cla(handles.grp_TrendData1, 'reset');
     cla(handles.grp_TrendData2, 'reset');
     
-% �g�����h�f?[�^�t�@�C��?o�̓{�^����������??   
+% トレンドデータファイル出力ボタン押下時の処理
 function pb_ExportTrendData_Callback(hObject, eventdata)
 try
     handles=guidata(gcf);
@@ -1761,7 +1762,7 @@ end
 %% 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
-%     WaferData�p�l���̕\��
+%     WaferDataパネルの表示
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 function [handles] = UpdateWaferDataWindow(handles)   
@@ -1918,7 +1919,7 @@ function [handles] = UpdateWaferDataWindow(handles)
                     SubtractThick = zeros(CalcCondi.NumABP, 1);
                 end
                 
-                % CMP���f��(DOE�����W??�̓�?o��
+                % CMPモデル(DOE解析用)の読み出し
                 GroupName = get(handles.edit_GroupName, 'String');
                 [ dmy, dmy, CMPModel ] = GetCMPModelAPC(GroupName, TableNo);
                 if ~isempty(CMPModel)
@@ -1994,7 +1995,7 @@ function [handles] = UpdateWaferDataWindow(handles)
     end
     
 function [handles] = ShowWaferData(handles, WorkFolder, TableNo, SelWaferIDList)
-    % SD(StoreData)�f?[�^�t�@�C���̓ǂ�?o��
+    % SD(StoreData)データファイルの読み出し
     tempFileName_SD = GetTempFileName_SD( TableNo );
     FileName_SD = [WorkFolder tempFileName_SD];
     if exist(FileName_SD, 'file') == 0
@@ -2021,7 +2022,7 @@ function [handles] = ShowWaferData(handles, WorkFolder, TableNo, SelWaferIDList)
         return
     end
     
-    % FP(FeedbackPressure)�f?[�^�t�@�C���̓ǂ�?o��
+    % FP(FeedbackPressure)データファイルの読み出し
     tempFileName_FP = GetTempFileName_FP( TableNo );
     FileName_FP = [WorkFolder tempFileName_FP];
     if exist(FileName_FP, 'file') ~= 0
@@ -2781,8 +2782,8 @@ function pb_AddToPadLifeModel_Callback(hObject, eventdata)
     end
 
 function [ Err, Warn ] = AddPadLifeModelData( GroupName, ModelData, CalcCondi, TableNumber )
-%ADDPADLIFEMODELDATA ���̊�?��̊T�v�������ɋL?q
-%   ?�?�?����������ɋL?q
+%ADDPADLIFEMODELDATA この関数の概要をここに記述
+%   詳細説明をここに記述
 
     [ Err, Warn, PadLifeModel ] = GetPadLifeModel(GroupName, TableNumber);
     if Err~=0 || Warn~=0
@@ -2974,11 +2975,11 @@ function ActivateDOEAnalyzer()
         PostPoint = WaferData.PostPoint;
         PostThickness = WaferData.PostThickness;
         
-        % PreThickness�̕ϊ�
+        % PreThicknessの変換
         [PreRadius, PreThickness] = ConvertThicknessTable(PrePoint, PreThickness);
         if isempty(PreRadius), return, end
         
-        % PostThickness�̕ϊ�
+        % PostThicknessの変換
         [PostRadius, PostThickness] = ConvertThicknessTable(PostPoint, PostThickness);
         if isempty(PreRadius), return, end
         
@@ -3116,7 +3117,7 @@ catch
     errordlg('Error happened during showing referenced wafer list.');
 end
 
-% Wafer?���\���p�l�����N���A    
+% Wafer描画表示パネルをクリア    
 function ClearWaferInformation(handles)    
     [MaxNumABP, MaxNumGRP, MaxNumLRP] = GetAirbagNum();
     [NumABP, NumGRP, NumLRP] = GetAirbagNum(GetTableNo(), GetOldDataFolder());
@@ -3251,7 +3252,7 @@ function ShowWaferInformation(handles, WorkFolder, TableNo, WaferIDList)
 %         end
 %     end
     
-    % TrendData�t�@�C���̓ǂ�?o��
+    % TrendDataファイルの読み出し
     FileName_TrendData = GetTrendDataFileName(TableNo);
     FileName_TrendData = [WorkFolder FileName_TrendData];
     data = load(FileName_TrendData, 'NumStoredData', 'BufSize', 'WaferID', ...
@@ -3603,7 +3604,7 @@ end
 %%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
-%   GroupInformation Window�̕\��
+%   GroupInformation Windowの表示
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 function handles = UpdateGroupInfoWindow(handles)
@@ -4796,7 +4797,7 @@ catch
     errordlg('Error happened during exporting Pad Life Model data.');
 end    
     
-%% CMP Model Window�̕\��
+%% CMP Model Windowの表示
 function handles = UpdateCMPModelWindow(handles, Status)
     
     cla(handles.grp_CMPModel, 'reset');
@@ -5097,10 +5098,10 @@ function UpdateGraphRange(handles)
 %%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %
-%   ��??����?��䕔
+%   共通処理部
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%%% Poli���V�s�G�A�o�b�O?��̃A�N�Z�X��??
+%%%%% Polishingエアバッグ数のアクセス関数
 function SetAirbagNum(in_airbagnum, in_grpnum, in_lrpnum)
 switch nargin
     case 1
@@ -5196,7 +5197,7 @@ switch in_mode
         out_lrpnum = LrpNump;
 end
 
-% GRP�̖�?̎擾
+% GRP数の取得
 function [out_grpname] = GetGrpName(in_grpno, in_TableNo, strOldDataFolder)
 if nargin == 1
     [airbagnum, grpnum, lrpnum] = GetAirbagNum();
@@ -5219,7 +5220,7 @@ if in_grpno >=2
     out_grpname = [out_grpname num2str(in_grpno)];
 end
 
-% LRP�̖�?̎擾
+% LRP数の取得
 function [out_lrpname] = GetLrpName(in_lrpno, in_TableNo, strOldDataFolder)
 if nargin == 1
     [airbagnum, grpnum, lrpnum] = GetAirbagNum();
@@ -5331,7 +5332,7 @@ function [out_ReferencedWafer] = funcReferencedWafer(in_mode, in_ReferencedWafer
             out_ReferencedWafer = p_ReferencedWafer;
     end
     
-% Table?���擾    
+% Table番号取得    
 function [TableStr] = TableNo2Str(TableNo)
     switch TableNo
         case 1
@@ -5406,18 +5407,18 @@ function [out_InifileName] = funcInifileName(in_mode, in_InifileName)
     end
     
 function SetDataFolder( in_DataFolder )
-%SETWORKFOLDER ���̊�?��̊T�v�������ɋL?q
-%   ?�?�?����������ɋL?q
+%SETWORKFOLDER この関数の概要をここに記述
+%   詳細説明をここに記述
     funcDataFolder( 1, in_DataFolder );
 
 function [out_DataFolder] = GetDataFolder()
-%SETWORKFOLDER ���̊�?��̊T�v�������ɋL?q
-%   ?�?�?����������ɋL?q
+%SETWORKFOLDER この関数の概要をここに記述
+%   詳細説明をここに記述
     [out_DataFolder] = funcDataFolder( 2 );    
     
 function [ out_DataFolder ] = funcDataFolder( in_mode, in_DataFolder )
-%FUNCWORKFOLDER ���̊�?��̊T�v�������ɋL?q
-%   ?�?�?����������ɋL?q
+%FUNCWORKFOLDER この関数の概要をここに記述
+%   詳細説明をここに記述
     persistent p_DataFolder
     
     out_DataFolder = '';
@@ -5430,7 +5431,7 @@ function [ out_DataFolder ] = funcDataFolder( in_mode, in_DataFolder )
             out_DataFolder = p_DataFolder;
     end
 
-% Panel Status��?ݒ�    
+% Panel Statusの設定    
 function SetPanelStatus(in_PanelStatus)
     funcPanelStatus(1, in_PanelStatus);
     
