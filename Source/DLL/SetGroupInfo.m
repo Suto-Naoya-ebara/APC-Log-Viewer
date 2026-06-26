@@ -56,8 +56,15 @@ function [ Err, Warn ] = SetGroupInfo( GroupName, FieldName, FieldValue, TableNu
             % インデックスファイルにGroupNameを追加
             GroupNameList = [GroupName; GroupNameList(1:end-1)];
             
-            % 個別ファイルを作成
-            [Err, Warn] = CreateGroupDetail(GroupName, TableNumber);
+            % 既存のインデックス時刻を取得（変換時に旧時刻を引き継ぐため）
+            if isfield(tempdata, 'CreatedTime') && ~isempty(tempdata.CreatedTime)
+                IndexCreatedTime = tempdata.CreatedTime;
+            else
+                IndexCreatedTime = clock;
+            end
+            
+            % 個別ファイルを作成（インデックス時刻を引き継ぐ）
+            [Err, Warn] = CreateGroupDetail(GroupName, TableNumber, IndexCreatedTime, IndexCreatedTime);
             if Err ~= 0 || Warn ~= 0, return, end
         end
         
