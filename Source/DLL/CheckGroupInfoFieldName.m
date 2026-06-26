@@ -30,23 +30,11 @@ function [fieldExists] = CheckGroupInfoFieldName(GroupInfoColumnName,CheckFieldN
     
     % 新形式か旧形式かを判別
     isNewFormat = false;
-    if iscell(data.GroupInfo) && ~isempty(data.GroupInfo)
-        % cell配列の場合は新形式
-        isNewFormat = true;
-    elseif isstruct(data.GroupInfo) && numel(data.GroupInfo) > 0
-        % 構造体配列でGroupName以外が空の場合は新形式
-        if ~isempty(data.GroupInfo(1).GroupName)
-            fields = fieldnames(data.GroupInfo(1));
-            nonEmptyCount = 0;
-            for j = 1:numel(fields)
-                fieldName = fields{j};
-                if ~strcmp(fieldName, 'GroupName') && ~isempty(data.GroupInfo(1).(fieldName))
-                    nonEmptyCount = nonEmptyCount + 1;
-                end
-            end
-            if nonEmptyCount == 0
-                isNewFormat = true;
-            end
+    if isstruct(data.GroupInfo) && numel(data.GroupInfo) > 0
+        fields = fieldnames(data.GroupInfo(1));
+        % フィールドが1つ（GroupNameのみ）であれば新形式
+        if numel(fields) == 1 && strcmp(fields{1}, 'GroupName')
+            isNewFormat = true;
         end
     end
     

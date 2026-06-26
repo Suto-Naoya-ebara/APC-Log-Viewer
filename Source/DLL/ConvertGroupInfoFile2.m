@@ -14,8 +14,15 @@ function [Err, Warn, ConvertedFlg] = ConvertGroupInfoFile2(TableNumber, Confirma
     end
     
     % 分割形式（新形式）をチェック
-    % 新形式の場合、GroupInfoはcell配列（GroupName一覧）
-    if iscell(data.GroupInfo) && ~isempty(data.GroupInfo)
+    if isstruct(data.GroupInfo) && numel(data.GroupInfo) > 0
+        fields = fieldnames(data.GroupInfo(1));
+        % フィールドが1つ（GroupNameのみ）であれば新形式
+        isNewFormat = (numel(fields) == 1 && strcmp(fields{1}, 'GroupName'));
+    else
+        isNewFormat = false;
+    end
+    
+    if isNewFormat
         % 新形式（分割形式）の場合
         % 各個別ファイルに対してデフォルト値とのマージを実施
         ConvertedFlg = ConvertGroupInfoFile2_NewFormat(TableNumber, ConfirmationFlag);
@@ -192,7 +199,7 @@ function ConvertedFlg = ConvertGroupInfoFile2_NewFormat(TableNumber, Confirmatio
     end
     
     % GroupName一覧を取得
-    [Err, Warn, GroupNameList] = GetGroupInfo(TableNumber, [], 'GroupName');
+    [Err, Warn, GroupNameList] = GetGroupInfo(TableNumber, 'GroupName');
     if Err ~= 0 || Warn ~= 0
         ConvertedFlg = false;
         return
@@ -257,8 +264,20 @@ function ConvertedFlg = ConvertGroupInfoFile2_NewFormat(TableNumber, Confirmatio
         
         % 更新があった場合のみ保存
         if UpdatedFlg
-            GroupDetail.UpdatedTime = clock;
-            [Err, Warn] = SaveGroupDetail(GroupName, TableNumber, GroupDetail);
+            [ErrExist, WarnExist, GroupDetailFileName] = GetGroupDetailFileName(GroupName, TableNumber);
+            if ErrExist == 0 && WarnExist == 0 && exist(GroupDetailFileName, 'file') == 2
+                existingData = load(GroupDetailFileName);
+                if isfield(existingData, 'CreatedTime')
+                    CreatedTime = existingData.CreatedTime;
+                else
+                    CreatedTime = clock;
+                end
+            else
+                CreatedTime = clock;
+            end
+            UpdatedTime = clock;
+            GroupDetail.GroupName = GroupName;
+            [Err, Warn] = SaveGroupDetail(GroupName, TableNumber, GroupDetail, CreatedTime, UpdatedTime);
         end
     end
     

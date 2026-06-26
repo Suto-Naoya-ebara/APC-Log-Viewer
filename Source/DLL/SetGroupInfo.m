@@ -34,7 +34,7 @@ function [ Err, Warn ] = SetGroupInfo( GroupName, FieldName, FieldValue, TableNu
         if isstruct(tempGroupInfo)
             fields = fieldnames(tempGroupInfo(1));
             % フィールドが1つ（GroupNameのみ）であれば新形式
-            if numel(fields) == 1
+            if numel(fields) == 1 && strcmp(fields{1}, 'GroupName')
                 isNewFormat = true;
             end
         end
@@ -43,13 +43,9 @@ function [ Err, Warn ] = SetGroupInfo( GroupName, FieldName, FieldValue, TableNu
     % 新形式（分割ファイル）の場合
     if isNewFormat
         % GroupName一覧を抽出
-        if iscell(tempGroupInfo)
-            GroupNameList = tempGroupInfo;
-        else
-            GroupNameList = cell(NumGroupInfo, 1);
-            for i = 1:NumGroupInfo
-                GroupNameList{i} = tempGroupInfo(i).GroupName;
-            end
+        GroupNameList = cell(NumGroupInfo, 1);
+        for i = 1:NumGroupInfo
+            GroupNameList{i} = tempGroupInfo(i).GroupName;
         end
         
         % 該当グループを検索
