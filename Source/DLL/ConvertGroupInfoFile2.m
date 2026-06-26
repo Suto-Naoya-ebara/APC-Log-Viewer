@@ -1,4 +1,23 @@
 function [Err, Warn, ConvertedFlg] = ConvertGroupInfoFile2(TableNumber, ConfirmationFlag)
+%CONVERTGROUPINFOFILE2 ファイル形式判定と正規化を実施する
+%
+%   GroupInfo.mat の形式をチェックし、以下の処理を実行：
+%   - 新形式（分割型）：各detail ファイルのデフォルト値マージ
+%   - 旧形式（一体型）：新形式に変換（index ファイル化 + フィールド保持）
+%
+%   [入力引数]
+%       TableNumber      : テーブル番号（1-4）
+%       ConfirmationFlag : 確認ダイアログ表示フラグ（1=表示、0/省略=非表示）
+%
+%   [出力引数]
+%       Err              : エラーコード（0=成功）
+%       Warn             : 警告コード（0=正常）
+%       ConvertedFlg     : 変換実行フラグ（true=実行、false=キャンセル）
+%
+%   [重要な動作]
+%       - CreatedTime/UpdatedTime は旧形式から完全に保持
+%       - バックアップファイルを _BU<timestamp>.mat で作成
+%       - データ変更がなければバックアップを削除
 
     strDate = datestr(now,'yyyymmddHHMMSSFFF');
     ConvertedFlg = true;
@@ -13,7 +32,9 @@ function [Err, Warn, ConvertedFlg] = ConvertGroupInfoFile2(TableNumber, Confirma
         return
     end
     
-    % 分割形式（新形式）をチェック
+    % ===== ファイル形式判定 =====
+    % 新形式（分割型）：GroupInfo は GroupName フィールドのみを持つ index 構造
+    % 旧形式（一体型）：GroupInfo は全フィールドを含む monolithic 構造
     if isstruct(data.GroupInfo) && numel(data.GroupInfo) > 0
         fields = fieldnames(data.GroupInfo(1));
         % フィールドが1つ（GroupNameのみ）であれば新形式
@@ -23,8 +44,9 @@ function [Err, Warn, ConvertedFlg] = ConvertGroupInfoFile2(TableNumber, Confirma
     end
     
     if isNewFormat
-        % 新形式（分割形式）の場合
-        % 各個別ファイルに対してデフォルト値とのマージを実施
+        % ===== 新形式パス：detail ファイルのメンテナンス =====
+        % 既に分割形式の場合、各個別ファイルに対して
+        % デフォルト値とのマージを実施して構造を最新化
         ConvertedFlg = ConvertGroupInfoFile2_NewFormat(TableNumber, ConfirmationFlag);
         return
     end
@@ -42,36 +64,43 @@ function [Err, Warn, ConvertedFlg] = ConvertGroupInfoFile2(TableNumber, Confirma
 %         %%%PadlifeModel 膨大対策
 %     end
     
+    % ===== ユーザー確認ダイアログ =====
     if nargin >= 2 && ConfirmationFlag == 1
-        %selection = questdlg(['Group Information File of Table' TableNo2Str(TableNumber) ' is old version. Do you convert it to new format?'], 'Confirmation', 'Convert', 'Cancel', 'Convert');
+        % ConfirmationFlag=1 の場合のみダイアログ表示（時間がかかる処理のため確認）
         msg = sprintf(['Table %s: Check Group Information File?\n' ...
                    '\n' ...
                    '* This may take a while.\n' ...
                    '* Please make sure AirbagPressureAPC is not running.'], ...
                    TableNo2Str(TableNumber));
-    selection = questdlg(msg, 'Confirmation', 'Yes', 'No', 'Yes');
+        selection = questdlg(msg, 'Confirmation', 'Yes', 'No', 'Yes');
         if strcmp(selection, 'No')
+            % ユーザーが "No" を選択した場合は処理中止
             ConvertedFlg = false;
             return
         end
     end
     
-    movefile(GroupInfoFileName, [GroupInfoFileName(1:end-4) '_BU' strDate '.mat']) 
+    % ===== バックアップ作成と新形式ファイル初期化 =====
+    % 元のファイルをバックアップ（タイムスタンプ付き）
+    movefile(GroupInfoFileName, [GroupInfoFileName(1:end-4) '_BU' strDate '.mat']); 
     
+    % 新形式の index ファイルを作成（空の状態）
     [ Err, Warn ] = CreateGroupInfoFile( TableNumber, numel(data.GroupInfo));
     if Err~=0 || Warn~=0
         return
     end
     
+    % 新形式ファイルから GroupInfo を読み込み（以降にフィールドを詰める）
     blankdata = load(GroupInfoFileName,'GroupInfo');
-    % Get default values
+    % デフォルト値を取得（AlarmCondi/GatingCondi のマージに使用）
     DefaultAlarmCondi = GetDefaultAlarmCondi();
     DefaultGatingCondi = GetDefaultGatingCondi();
     
-    % Create waitbar
+    % ===== 進捗表示用ウェイトバー作成 =====
     h = waitbar(0, 'Start Processing');
     set(h, 'WindowStyle', 'modal','Name', ['Table ' TableNo2Str(TableNumber) ' Progress']);
     
+    % ===== グループループ：各グループのフィールドをコピー/マージ =====
     for iGroup = numel(data.GroupInfo):-1:1
         % Skip if GroupName is empty
         if isempty(data.GroupInfo(iGroup).GroupName)
@@ -87,17 +116,23 @@ function [Err, Warn, ConvertedFlg] = ConvertGroupInfoFile2(TableNumber, Confirma
         drawnow;
 
 
+        % フィールド処理ループ
         for i_field = 1:NumGroupInfoField
             fieldName = GroupInfoFieldName{i_field};
-            % Skip if field not exist
+            % 旧形式に該当フィールドが存在しなければスキップ
             if ~isfield(data.GroupInfo(iGroup), fieldName)
                 continue;
             end
             try
-                %%%PadlifeModel 膨大対策
+                % ===== PadLifeModel の処理：構造体 → 外部ファイル化 =====
+                % 旧形式で PadLifeModel が monolithic に含まれていた場合、
+                % 外部ファイルに移動して、path 参照に変換
                 if strcmp(fieldName, 'PadLifeModel')
                     if isstruct(data.GroupInfo(iGroup).PadLifeModel)&&...
                         ~isfield(data.GroupInfo(iGroup).PadLifeModel,'PadLifeModelPath')
+                        % ========== NOTE: WorkFolder は未定義 ==========
+                        % TODO: GetWorkFolder() で取得が必要
+                        % 現在は呼び出し元で global に設定されていると仮定
                         PadLifeModelFolder=[WorkFolder GetGroupInfoDetailFolder('PadLifeModel',TableNumber)];
                         if ~exist(PadLifeModelFolder,'dir')
                             mkdir(PadLifeModelFolder);
@@ -109,42 +144,58 @@ function [Err, Warn, ConvertedFlg] = ConvertGroupInfoFile2(TableNumber, Confirma
                         data.GroupInfo(iGroup).PadLifeModel = struct('PadLifeModelPath', tempPadLifeModel.PadLifeModelPath);
                     end
                 end
-                %%%PadlifeModel 膨大対策        
+                        
+                % ===== フィールド値のコピー/マージ =====
                 if strcmp(fieldName, 'AlarmCondi')
+                    % AlarmCondi：新デフォルト値とマージ（古い構造に新フィールドを追加）
                     blankdata.GroupInfo(iGroup).(fieldName) = MergeCondi(data.GroupInfo(iGroup).(fieldName), DefaultAlarmCondi);
                 elseif strcmp(fieldName, 'GatingCondi')
+                    % GatingCondi：新デフォルト値とマージ（古い構造に新フィールドを追加）
                     blankdata.GroupInfo(iGroup).(fieldName) = MergeCondi(data.GroupInfo(iGroup).(fieldName), DefaultGatingCondi);
                 else
+                    % その他フィールド：旧形式から直接コピー
                     blankdata.GroupInfo(iGroup).(fieldName) = data.GroupInfo(iGroup).(fieldName);
                 end
             catch
+                % エラー時はこのフィールドをスキップして続行
                 continue;
             end
         end
     end
     
     
+    % ===== CreatedTime/UpdatedTime の保持 =====
+    % 旧形式から新形式へ変換する際、timestamp は完全に保持
     GroupInfo = blankdata.GroupInfo;
     CreatedTime = data.CreatedTime;
     UpdatedTime = data.UpdatedTime;
     
+    % 新形式ファイルに保存
     waitbar(0.9, h, 'Data Saving');
     drawnow;
     save(GroupInfoFileName, 'CreatedTime', 'UpdatedTime','GroupInfo', '-append');
 
+    % ===== バックアップの後処理 =====
     waitbar(0.95, h, 'Data Checking');
     drawnow;
     if isequal(GroupInfo, data.GroupInfo)
+        % データが変わらなかった場合のみバックアップ削除
         delete([GroupInfoFileName(1:end-4) '_BU' strDate '.mat']);
+    else
+        % データが変わった場合（AlarmCondi/GatingCondi マージなど）は
+        % バックアップを保持（restore 用）
     end
     
-    % Close waitbar safely
+    % ウェイトバー終了
     if ishandle(h)
         delete(h);
     end
 end
 
+% ========================================================================
 function [TableStr] = TableNo2Str(TableNo)
+%TABLENO2STR テーブル番号を文字列に変換
+%   テーブル番号 1-4 を対応する 'A'-'D' に変換
     switch TableNo
         case 1
             TableStr = 'A';
@@ -158,19 +209,31 @@ function [TableStr] = TableNo2Str(TableNo)
 end
 
 
+% ========================================================================
 function outStruct = MergeCondi(srcStruct, defaultStruct)
-% Merge source struct with default values
-% MATLAB 2007b compatible
+%MERGECOND 古い条件構造体と新しいデフォルト値をマージ
+%
+%   旧形式のグループ情報に新しいフィールドが追加された場合、
+%   既存の値は保持しながら、デフォルト値で新フィールドを埋める。
+%
+%   入力:
+%       srcStruct      - 旧形式の条件構造体（不完全な可能性あり）
+%       defaultStruct  - 新形式のデフォルト条件構造体（完全）
+%
+%   出力:
+%       outStruct      - マージ結果（デフォルト + 旧データの上書き）
 
     if isempty(srcStruct)
+        % 旧形式に該当フィールドがなければ、デフォルトのみ返す
         outStruct = [];
         return;
     end
 
-    % Start with default
+    % ステップ1：デフォルト値で初期化
     outStruct = defaultStruct;
 
-    % Overwrite with existing fields
+    % ステップ2：旧形式に存在するフィールドで上書き
+    % これにより、新フィールドはデフォルト、既存フィールドは旧値を保持
     existFields = fieldnames(srcStruct);
     for i = 1:length(existFields)
         outStruct.(existFields{i}) = srcStruct.(existFields{i});
@@ -178,13 +241,24 @@ function outStruct = MergeCondi(srcStruct, defaultStruct)
 end
 
 
+% ========================================================================
 function ConvertedFlg = ConvertGroupInfoFile2_NewFormat(TableNumber, ConfirmationFlag)
-% 新形式（分割形式）のGroupInfoファイルに対するデフォルト値マージ処理
-% 各個別ファイルを読み込んでデフォルト値とマージし、更新する
+%CONVERTGROUPINFOFILE2_NEWFORMAT 新形式 detail ファイルのデフォルト値マージ
+%
+%   既に分割形式（新形式）の GroupInfo に対して、各 detail ファイルを読み込み、
+%   新しいデフォルト値（AlarmCondi/GatingCondi）とマージして最新化する。
+%   CreatedTime は保持される。
+%
+%   [入力引数]
+%       TableNumber      : テーブル番号（1-4）
+%       ConfirmationFlag : 確認ダイアログ表示フラグ（1=表示、0/省略=非表示）
+%
+%   [出力引数]
+%       ConvertedFlg     : 処理実行フラグ（true=実行、false=キャンセル）
 
     ConvertedFlg = true;
     
-    % 確認ダイアログ
+    % ===== ユーザー確認ダイアログ =====
     if nargin >= 2 && ConfirmationFlag == 1
         msg = sprintf(['Table %s: Check Group Information Detail Files?\n' ...
                    '\n' ...
@@ -198,33 +272,33 @@ function ConvertedFlg = ConvertGroupInfoFile2_NewFormat(TableNumber, Confirmatio
         end
     end
     
-    % GroupName一覧を取得
+    % ===== GroupName 一覧を取得 =====
     [Err, Warn, GroupNameList] = GetGroupInfo(TableNumber, 'GroupName');
     if Err ~= 0 || Warn ~= 0
         ConvertedFlg = false;
         return
     end
     
-    % cell配列でない場合はエラー
+    % GroupNameList が cell 配列であることを確認
     if ~iscell(GroupNameList)
         ConvertedFlg = false;
         return
     end
     
-    % デフォルト値を取得
+    % ===== デフォルト値を取得 =====
     DefaultAlarmCondi = GetDefaultAlarmCondi();
     DefaultGatingCondi = GetDefaultGatingCondi();
     
-    % waitbar作成
+    % ===== 進捗表示用ウェイトバー作成 =====
     h = waitbar(0, 'Start Processing');
     set(h, 'WindowStyle', 'modal', 'Name', ['Table ' TableNo2Str(TableNumber) ' Progress']);
     
-    % 各グループの個別ファイルを処理
+    % ===== グループループ：各 detail ファイルをマージ処理 =====
     NumGroups = numel(GroupNameList);
     for iGroup = 1:NumGroups
         GroupName = GroupNameList{iGroup};
         
-        % waitbar更新
+        % ウェイトバー更新
         if ishandle(h)
             waitbar(iGroup / NumGroups, h, sprintf('Processing... %d/%d groups', iGroup, NumGroups));
             drawnow;
@@ -235,37 +309,41 @@ function ConvertedFlg = ConvertGroupInfoFile2_NewFormat(TableNumber, Confirmatio
         % 個別ファイルが存在するかチェック
         [Err, Warn, ExistFlag] = ExistGroupDetail(GroupName, TableNumber);
         if Err ~= 0 || Warn ~= 0 || ExistFlag == 0
-            continue;
+            continue;  % ファイルが存在しなければスキップ
         end
         
         % 個別ファイルから全データをロード
         [Err, Warn, GroupDetail] = LoadGroupDetail(GroupName, TableNumber);
         if Err ~= 0 || Warn ~= 0
-            continue;
+            continue;  % ロード失敗時はスキップ
         end
         
-        % デフォルト値とマージ
+        % ===== デフォルト値とのマージ =====
         UpdatedFlg = false;
+        
+        % AlarmCondi をマージ
         if isfield(GroupDetail, 'AlarmCondi')
             MergedAlarmCondi = MergeCondi(GroupDetail.AlarmCondi, DefaultAlarmCondi);
             if ~isequal(MergedAlarmCondi, GroupDetail.AlarmCondi)
                 GroupDetail.AlarmCondi = MergedAlarmCondi;
-                UpdatedFlg = true;
+                UpdatedFlg = true;  % 変更フラグを ON
             end
         end
         
+        % GatingCondi をマージ
         if isfield(GroupDetail, 'GatingCondi')
             MergedGatingCondi = MergeCondi(GroupDetail.GatingCondi, DefaultGatingCondi);
             if ~isequal(MergedGatingCondi, GroupDetail.GatingCondi)
                 GroupDetail.GatingCondi = MergedGatingCondi;
-                UpdatedFlg = true;
+                UpdatedFlg = true;  % 変更フラグを ON
             end
         end
         
-        % 更新があった場合のみ保存
+        % ===== マージ結果を保存（変更があった場合のみ）=====
         if UpdatedFlg
             [ErrExist, WarnExist, GroupDetailFileName] = GetGroupDetailFileName(GroupName, TableNumber);
             if ErrExist == 0 && WarnExist == 0 && exist(GroupDetailFileName, 'file') == 2
+                % 既存ファイルから CreatedTime を取得（保持）
                 existingData = load(GroupDetailFileName);
                 if isfield(existingData, 'CreatedTime')
                     CreatedTime = existingData.CreatedTime;
@@ -275,13 +353,14 @@ function ConvertedFlg = ConvertGroupInfoFile2_NewFormat(TableNumber, Confirmatio
             else
                 CreatedTime = clock;
             end
+            % UpdatedTime は新しく設定（マージ時刻を記録）
             UpdatedTime = clock;
             GroupDetail.GroupName = GroupName;
             [Err, Warn] = SaveGroupDetail(GroupName, TableNumber, GroupDetail, CreatedTime, UpdatedTime);
         end
     end
     
-    % waitbar終了
+    % ===== ウェイトバー終了 =====
     if ishandle(h)
         delete(h);
     end

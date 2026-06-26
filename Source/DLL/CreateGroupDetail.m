@@ -45,10 +45,7 @@ function [Err, Warn] = CreateGroupDetail(GroupName, TableNumber, CreatedTime, Up
     if exist('UpdatedTime', 'var') == 0 || isempty(UpdatedTime)
         UpdatedTime = CreatedTime;
     end
-    
-    DetailData.CreatedTime = CreatedTime;
-    DetailData.UpdatedTime = UpdatedTime;
-    
+      
     % ファイルに保存
     [Err, Warn] = SaveGroupDetail(GroupName, TableNumber, DetailData, CreatedTime, UpdatedTime);
     if Err ~= 0 || Warn ~= 0, return, end
