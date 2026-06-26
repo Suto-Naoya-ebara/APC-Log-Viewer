@@ -81,6 +81,19 @@ function [Err, Warn] = ConvertGroupInfoToDetail(TableNumber)
         % GroupName配列を準備（インデックスファイル用）
         GroupNameList = cell(numel(data.GroupInfo), 1);
         ConvertedCount = 0;
+
+        % タイムスタンプを準備（GroupInfoX.mat のトップレベル変数を使用）
+        if isfield(data, 'CreatedTime') && ~isempty(data.CreatedTime)
+            BaseCreatedTime = data.CreatedTime;
+        else
+            BaseCreatedTime = clock;
+        end
+
+        if isfield(data, 'UpdatedTime') && ~isempty(data.UpdatedTime)
+            BaseUpdatedTime = data.UpdatedTime;
+        else
+            BaseUpdatedTime = BaseCreatedTime;
+        end
         
         % 各グループを個別ファイルに保存
         for iGroup = 1:numel(data.GroupInfo)
@@ -91,13 +104,9 @@ function [Err, Warn] = ConvertGroupInfoToDetail(TableNumber)
                 % 個別ファイルに保存するデータを準備（GroupInfo構造体として、GroupNameも含む）
                 GroupInfoData = data.GroupInfo(iGroup);
                 
-                % タイムスタンプを準備
-                if isfield(data.GroupInfo(iGroup), 'CreatedTime') && ~isempty(data.GroupInfo(iGroup).CreatedTime)
-                    CreatedTime = data.GroupInfo(iGroup).CreatedTime;
-                else
-                    CreatedTime = clock;
-                end
-                UpdatedTime = clock;
+                % 個別ファイルにもトップレベルの時刻を引き継ぐ
+                CreatedTime = BaseCreatedTime;
+                UpdatedTime = BaseUpdatedTime;
                 
                 % 個別ファイルに保存（GroupInfo構造体 + タイムスタンプ）
                 [ErrSave, WarnSave] = SaveGroupDetail(GroupName, TableNumber, GroupInfoData, CreatedTime, UpdatedTime);
@@ -119,8 +128,8 @@ function [Err, Warn] = ConvertGroupInfoToDetail(TableNumber)
             GroupInfo(i).GroupName = GroupNameList{i};
         end
         
-        CreatedTime = data.CreatedTime;
-        UpdatedTime = clock;
+        CreatedTime = BaseCreatedTime;
+        UpdatedTime = BaseUpdatedTime;
         
         % 新形式で保存（構造体配列、GroupNameのみ）
         save(GroupInfoFileName, 'GroupInfo', 'CreatedTime', 'UpdatedTime');
