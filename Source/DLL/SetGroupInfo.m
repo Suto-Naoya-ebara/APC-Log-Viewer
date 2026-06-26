@@ -31,23 +31,11 @@ function [ Err, Warn ] = SetGroupInfo( GroupName, FieldName, FieldValue, TableNu
     % 新形式か旧形式かを判別
     isNewFormat = false;
     if NumGroupInfo > 0
-        if iscell(tempGroupInfo) && (isempty(tempGroupInfo{1}) || ischar(tempGroupInfo{1}))
-            isNewFormat = true;
-        elseif isstruct(tempGroupInfo)
-            for i = 1:NumGroupInfo
-                if ~isempty(tempGroupInfo(i).GroupName)
-                    fields = fieldnames(tempGroupInfo(i));
-                    nonEmptyCount = 0;
-                    for j = 1:numel(fields)
-                        if ~strcmp(fields{j}, 'GroupName') && ~isempty(tempGroupInfo(i).(fields{j}))
-                            nonEmptyCount = nonEmptyCount + 1;
-                        end
-                    end
-                    if nonEmptyCount == 0
-                        isNewFormat = true;
-                    end
-                    break;
-                end
+        if isstruct(tempGroupInfo)
+            fields = fieldnames(tempGroupInfo(1));
+            % フィールドが1つ（GroupNameのみ）であれば新形式
+            if numel(fields) == 1
+                isNewFormat = true;
             end
         end
     end
