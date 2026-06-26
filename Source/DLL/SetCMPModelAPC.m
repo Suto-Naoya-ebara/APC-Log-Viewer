@@ -1,14 +1,14 @@
 function [ Err, Warn ] = SetCMPModelAPC( GroupName, CMPModel, TableNumber )
-%   SetLatestIniAreaThick ŠeGroupName‚ÌŠî€IniAreaThick‚ğGroupInfoƒtƒ@ƒCƒ‹‚É•Û‘¶
-%   
-%   Input args
-%       GroupName : APCƒŒƒVƒsƒOƒ‹[ƒv–¼ 
-%       DOECoeff F DOE‰“šŒW”\‘¢‘Ì
-%       TableNumber : ƒe[ƒuƒ‹”Ô†(1‚©‚ç4‚Ì®”)
+%   SetCMPModelAPC æŒ‡å®šã‚°ãƒ«ãƒ¼ãƒ—ã® CMPModel ã‚’ GroupInfo ã«ä¿å­˜ã™ã‚‹
 %
-%   Output args
-%       Err : ƒGƒ‰[ƒR[ƒh(³í‚Èê‡‚Í0)
-%       Warn : ƒ[ƒjƒ“ƒOƒR[ƒh(³í‚Èê‡‚Í0)
+%   å…¥åŠ›å¼•æ•°
+%       GroupName   : APC ãƒ¬ã‚·ãƒ”ã‚°ãƒ«ãƒ¼ãƒ—å
+%       CMPModel    : ä¿å­˜ã™ã‚‹ CMP ãƒ¢ãƒ‡ãƒ«æƒ…å ±
+%       TableNumber : ãƒ†ãƒ¼ãƒ–ãƒ«ç•ªå·ï¼ˆ1ã€œ4ã®æ•´æ•°ï¼‰
+%
+%   å‡ºåŠ›å¼•æ•°
+%       Err  : ã‚¨ãƒ©ãƒ¼ã‚³ãƒ¼ãƒ‰ï¼ˆæ­£å¸¸æ™‚ã¯ 0ï¼‰
+%       Warn : è­¦å‘Šã‚³ãƒ¼ãƒ‰ï¼ˆæ­£å¸¸æ™‚ã¯ 0ï¼‰
 
     [ Err, Warn ] = SetGroupInfo( GroupName, 'CMPModel', CMPModel, TableNumber );
     
