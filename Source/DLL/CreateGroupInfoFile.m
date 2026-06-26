@@ -44,5 +44,5 @@ function [ Err, Warn ] = CreateGroupInfoFile( TableNumber, in_MAXGROUPINFO)
     GroupInfo = repmat(DefaultGroupInfo, MAXGROUPINFO, 1);
 
     save(GroupInfoFileName, 'CreatedTime', 'UpdatedTime', 'GroupInfo'); 
-end
+    end
 

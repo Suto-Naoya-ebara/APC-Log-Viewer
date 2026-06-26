@@ -307,13 +307,43 @@ function [Default, ITM] = LoadIniSet(Default, ITM)
 %
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 function [handles] = CreateWindow(hObject, handles)
-    % メイン画面のサイズ設定
+%CREATEWINDOW アプリケーションのメインGUIを動的に構築する
+%
+%   [handles] = CreateWindow(hObject, handles)
+%
+%   .figファイル（GUIDEレイアウト）に依存せず、プログラム実行時に
+%   メインウィンドウのサイズを定義し、画面を構成する3つの主要ブロック
+%   （メニューバー、フォルダ設定部、メインパネル）を生成する関数を
+%   順番に呼び出して画面全体を構築します。
+%
+%   Input Arguments:
+%     hObject - 現在のフィギュア（メインウィンドウ）のハンドル
+%     handles - UI部品の情報を格納するハンドル構造体
+%
+%   Output Arguments:
+%     handles - 構築後に（必要に応じて）更新されたハンドル構造体
+
+    % ---------------------------------------------------------
+    % 1. メイン画面のサイズと位置の設定
+    % ---------------------------------------------------------
+    % 現在アクティブなフィギュア（ウィンドウ）のハンドルを取得します。
     hParent = gcf;
+    
+    % ウィンドウの描画位置とサイズを [left, bottom, width, height] で直接指定します。
     %Feature:Show_UserLevel
     set(hParent, 'Position', [0, 50, 191, 57]);
+    
+    % ---------------------------------------------------------
+    % 2. 各UIブロックの動的生成（サブ関数の呼び出し）
+    % ---------------------------------------------------------
+    % ① 画面上部のメニューバー（User Level, Graph Settings等）を作成します。
     CreateSettingMenu(hParent);
+    
+    % ② フォルダ設定部（APC Log InformationパネルとWorkFolder入力欄）を作成します。
     %Feature:Show_UserLevel
     CreateFileNameWindow(hParent);
+    
+    % ③ 画面下部の機能別メインパネル（TrendData, WaferData, GroupInfo）を作成します。
     CreateArealessAPCLogWindow(hParent);
 
     CreateControl('pushbutton', hParent, [85, 52, 14, 2.5], 'pb_TrendData','Trend Data',12, {@SetPanelStatus_Callback, 'TrendData'});
@@ -415,10 +445,45 @@ function CreateSettingMenu(in_hParent)
     guidata(in_hParent, new_handles);
 
 function CreateFileNameWindow(in_hParent)
+%CREATEFILENAMEWINDOW フォルダ設定部（APC Log Information）のUIを動的に構築する
+%
+%   CreateFileNameWindow(in_hParent)
+%
+%   画面上部に配置される作業フォルダ管理用のパネル、テキストボックス、
+%   および変更ボタンをプログラム実行時に動的に作成・配置します。
+%   .figファイルを使用せず、CreateControl関数を介して座標とサイズを
+%   直接指定しているのが特徴です。
+%
+%   Input Arguments:
+%     in_hParent - 部品を配置する親ウィンドウ（フィギュア）のハンドル
+
+    % ---------------------------------------------------------
+    % 1. ベースとなるパネル（枠）の作成
+    % ---------------------------------------------------------
+    % 親ウィンドウ上に「APC Log Information」というタイトルのパネルを配置します。
+    % 返り値のハンドル(hParent5)を保持し、以降の部品はこのパネルの中に配置します。
     hParent5 = CreateControl('uipanel', in_hParent, [1, 52, 83, 4], 'pnl_FileName', 'APC Log Information', 10);
+    
+    % ---------------------------------------------------------
+    % 2. テキストラベルの作成
+    % ---------------------------------------------------------
+    % 入力欄の説明として「WorkFolder」という文字ラベルを配置します。
     CreateControl('text', hParent5, [1, 0.5, 11, 1.3], 'txt_WorkFolder', 'WorkFolder');
+    
+    % ---------------------------------------------------------
+    % 3. テキストボックス（パス表示欄）の作成と入力制限
+    % ---------------------------------------------------------
+    % 作業フォルダのパスを表示するエディットボックスを作成します。
+    % 初期値としてカレントディレクトリ内の '.\APCWork' をセットします。
     h=CreateControl('edit', hParent5, [13, 0.5, 64, 1.6], 'edt_WorkFolder', '.\APCWork\');
     set(h, 'Enable', 'inactive');
+    
+    % ---------------------------------------------------------
+    % 4. フォルダ変更ボタン（...）の作成と処理の紐付け
+    % ---------------------------------------------------------
+    % テキストボックスの右隣に、作業フォルダを変更するためのボタンを配置します。
+    % 第7引数に {@pb_ChangeWorkFolder_Callback} を渡すことで、
+    % ボタンがクリックされた時に実行される処理（コールバック）をプログラム上で紐付けています。
     CreateControl('pushbutton', hParent5, [77, 0.5, 4, 1.6], 'pb_ChangeWorkFolder', '...', [], {@pb_ChangeWorkFolder_Callback});
 
 function CreateArealessAPCLogWindow(in_hParent)
