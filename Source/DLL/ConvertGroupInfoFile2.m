@@ -257,7 +257,7 @@ function ConvertedFlg = ConvertGroupInfoFile2_NewFormat(TableNumber, Confirmatio
         
         % 更新があった場合のみ保存
         if UpdatedFlg
-            GroupDetail.UpdatedTime = datestr(now, 'yyyy-mm-dd HH:MM:SS');
+            GroupDetail.UpdatedTime = clock;
             [Err, Warn] = SaveGroupDetail(GroupName, TableNumber, GroupDetail);
         end
     end

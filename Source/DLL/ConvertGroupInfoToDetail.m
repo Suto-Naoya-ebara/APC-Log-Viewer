@@ -95,9 +95,9 @@ function [Err, Warn] = ConvertGroupInfoToDetail(TableNumber)
                 if isfield(data.GroupInfo(iGroup), 'CreatedTime') && ~isempty(data.GroupInfo(iGroup).CreatedTime)
                     CreatedTime = data.GroupInfo(iGroup).CreatedTime;
                 else
-                    CreatedTime = datestr(now, 'yyyy-mm-dd HH:MM:SS');
+                    CreatedTime = clock;
                 end
-                UpdatedTime = datestr(now, 'yyyy-mm-dd HH:MM:SS');
+                UpdatedTime = clock;
                 
                 % 個別ファイルに保存（GroupInfo構造体 + タイムスタンプ）
                 [ErrSave, WarnSave] = SaveGroupDetail(GroupName, TableNumber, GroupInfoData, CreatedTime, UpdatedTime);
@@ -120,7 +120,7 @@ function [Err, Warn] = ConvertGroupInfoToDetail(TableNumber)
         end
         
         CreatedTime = data.CreatedTime;
-        UpdatedTime = datestr(now, 'yyyy-mm-dd HH:MM:SS');
+        UpdatedTime = clock;
         
         % 新形式で保存（構造体配列、GroupNameのみ）
         save(GroupInfoFileName, 'GroupInfo', 'CreatedTime', 'UpdatedTime');

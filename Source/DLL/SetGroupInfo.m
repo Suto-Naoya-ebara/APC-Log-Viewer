@@ -90,12 +90,12 @@ function [ Err, Warn ] = SetGroupInfo( GroupName, FieldName, FieldValue, TableNu
             if isfield(existingData, 'CreatedTime')
                 CreatedTime = existingData.CreatedTime;
             else
-                CreatedTime = datestr(now, 'yyyy-mm-dd HH:MM:SS');
+                CreatedTime = clock;
             end
         else
-            CreatedTime = datestr(now, 'yyyy-mm-dd HH:MM:SS');
+            CreatedTime = clock;
         end
-        UpdatedTimeDetail = datestr(now, 'yyyy-mm-dd HH:MM:SS');
+        UpdatedTimeDetail = clock;
         
         % GroupInfo構造体として保存
         [Err, Warn] = SaveGroupDetail(GroupName, TableNumber, GroupDetail, CreatedTime, UpdatedTimeDetail);
