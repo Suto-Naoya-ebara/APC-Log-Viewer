@@ -51,24 +51,53 @@ function ArealessAPCLogViewer_OpeningFcn(hObject, eventdata, handles, varargin)
 % handles    structure with handles and user data (see GUIDATA)
 % varargin   command line arguments to ArealessAPCLogViewer (see VARARGIN)
 
+%AREALESSAPCLOGVIEWER_OPENINGFCN GUI表示直前のアプリケーション初期化処理
+%
+%   GUIコンポーネントが画面に表示される直前に自動で実行される関数です。
+%   環境ごとのパスの解決、INIファイルからの設定読み込み、UI部品の動的配置、
+%   および起動時の初回データロードを順次行います。
+%
+%   Input Arguments:
+%     hObject   - 現在のフィギュア（ウィンドウ）のハンドル
+%     eventdata - 将来のMATLABバージョン用に予約されたイベントデータ
+%     handles   - UI部品のハンドルやユーザーデータを格納した構造体
+%     varargin  - 起動時に渡される追加のコマンドライン引数
+
+    % ---------------------------------------------------------
+    % 1. グローバル変数とシステム制限の初期化
+    % ---------------------------------------------------------
+
 % Choose default command line output for ArealessAPCLogViewer
 global MAXBUFSIZE WAFERDATA_FILESIZE
 
-MAXBUFSIZE = 10000;
-WAFERDATA_FILESIZE = 100;
+MAXBUFSIZE = 10000;             % メモリに保持するウェハデータの最大数制限
+WAFERDATA_FILESIZE = 100;       % ウェハデータファイルの分割・管理サイズ制限
 
+    % ---------------------------------------------------------
+    % 2. 設定ファイル (INIファイル) のパス探索
+    % ---------------------------------------------------------
 [Default, ITM] = GetDefaultParam();
+
+    % 環境の違いを吸収するため、優先順位をつけてINIファイルを探す
+    % 第1候補(InifileName1): カレントディレクトリ(実行ファイルのすぐ横)を最優先で確認
+    
 if exist(Default.InifileName1, 'file')~=0
     InifileName = Default.InifileName1;
+    % 第2候補(InifileName2): 本番装置(FREX300X)の所定パス
 elseif exist(Default.InifileName2, 'file')~=0
     InifileName = Default.InifileName2;
+    % 第3候補(InifileName3): 開発・テスト環境の所定パス
 elseif exist(Default.InifileName3, 'file')~=0
     InifileName = Default.InifileName3;
 else
     InifileName = '';
 end
-SetInifileName(InifileName);
+SetInifileName(InifileName);    % 決定したINIファイルのパスをシステムに登録
 
+    % ---------------------------------------------------------
+    % 3. 作業フォルダ (WorkFolder) のパス探索
+    % ---------------------------------------------------------
+    % ログデータが格納されているディレクトリも同様に優先順位をつけて探す
 if exist(Default.WorkFolder1, 'dir')~=0
     Default.WorkFolder = Default.WorkFolder1;
 elseif exist(Default.WorkFolder2, 'dir')~=0
@@ -79,32 +108,57 @@ else
     Default.WorkFolder = '';
 end
 
+    % ---------------------------------------------------------
+    % 4. パラメータの読み込みとシステムへの適用
+    % ---------------------------------------------------------
+    % 見つけたINIファイルから設定値を読み込み、DefaultとITM構造体を上書きする
 [Default, ITM] = LoadIniSet(Default, ITM);
 
 SetAirbagNum(Default.NumABP,Default.NumGRP,Default.NumLRP);
 SetThickUnit(ITM.ThickUnit);
 
-% 画面初期化
-set(0, 'language', 'en');
-handles = CreateWindow(hObject, handles);
+    % ---------------------------------------------------------
+    % 5. 画面(UI)の初期化と動的構築
+    % ---------------------------------------------------------
+set(0, 'language', 'en');                       % UI言語を英語に固定
+handles = CreateWindow(hObject, handles);       % パネルやボタン等のUI部品を動的に作成・配置
 
+    % 決定した作業フォルダを画面上部のテキストボックスに表示する
 set(handles.edt_WorkFolder,'string', Default.WorkFolder);
+    % サブフォルダ（DataFolder）の指定があればシステムにセットする
 if ~strcmp(strtrim(Default.DataFolder), '')
     SetDataFolder(strtrim(Default.DataFolder));
 end
 
-EbaraLogo(handles,'margin', [15, 35]);
+    % ---------------------------------------------------------
+    % 6. ウィンドウ装飾と変数の初期化
+    % ---------------------------------------------------------
+EbaraLogo(handles,'margin', [15, 35]);  % 会社ロゴを指定のマージンで描画
+
+    % グラフ描画用のラインハンドルを空で初期化
 handles.hLine1 = [];
 handles.hLine2 = [];
 handles.output = hObject;
 
+ % ウィンドウのタイトルバーを設定
 set(hObject, 'Name', 'AirbagPressureAPCLogViewer');
 
+    % ---------------------------------------------------------
+    % 7. 初回表示の自動セットアップ
+    % ---------------------------------------------------------
+    % 起動時に最初に表示する画面を「トレンドデータパネル」に設定
 % StatusComment('Ready')
-
 SetPanelStatus('TrendData');
+
+    % プログラムから「Update」ボタンの処理を直接呼び出し、
+    % 起動と同時に自動でログデータを読み込んでグラフを描画させる
 pb_UpdateGroupInfo_Callback(hObject, eventdata);
 
+    % ---------------------------------------------------------
+    % 8. ハンドル構造体の保存
+    % ---------------------------------------------------------
+    % CreateWindow等で追加されたUI部品の情報をシステムに保存し、
+    % 他のコールバック関数からアクセスできるようにする
 % Update handles structure
 guidata(hObject, handles);
 
@@ -130,20 +184,55 @@ varargout{1} = handles.output;
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 % パラメータDefault値の設定
 function [Default, ITM] = GetDefaultParam()
+%GETDEFAULTPARAM システムパラメータおよびパスのデフォルト値を設定・取得する
+%
+%   [Default, ITM] = GetDefaultParam()
+%
+%   ArealessAPCLogViewerの起動時に呼び出され、設定ファイル(INIファイル)の
+%   保存先や作業フォルダのパス候補、各種設定の初期値を定義します。
+%   実行環境の違い（FREX300X装置環境やローカル開発環境など）を吸収するため、
+%   複数のパス候補を構造体として返します。
+%
+%   Output Arguments:
+%     Default - システムのパス候補や基本設定を格納した構造体
+%       .InifileName1~3 : INIファイル（AirbagPressureAPCLogViewer.ini）の検索パス候補
+%       .WorkFolder1~3  : ログデータが保存されている作業フォルダの検索パス候補
+%       .DataFolder     : データのサブフォルダ名 (例: 'Data')
+%       .TableNo        : 起動時に選択されるデフォルトのテーブル番号 (例: 1)
+%
+%     ITM - 膜厚モニタ（ITM）などに関する初期状態を格納するための構造体
+%           ※後続のLoadIniSet関数で値が上書き・設定されます。
+
+    % ---------------------------------------------------------
+    % 1. 戻り値の構造体の初期化
+    % ---------------------------------------------------------
     Default = [];
     ITM = [];
     
     Default_NumABP = 10;
     Default_NumGRP = 1;
     Default_NumLRP = 2;
-    
+    % ---------------------------------------------------------
+    % 2. INIファイル (AirbagPressureAPCLogViewer.ini) のパス候補設定
+    % ---------------------------------------------------------
+    % 起動時に読み込む設定ファイルの場所を優先順位をつけて定義します。
+    % (InifileName1 はコード外で定義されているか、必要に応じて追加してください)
+    % Default_InifileName2 = 'C:\FREX300X\LogProcessServer\MatlabWork\AirbagPressureAPCLogViewer.ini';
     Default_InifileName1 = '.\AirbagPressureAPCLogViewer.ini';
-%     Default_InifileName2 = 'C:\FREX300X\LogProcessServer\MatlabWork\AirbagPressureAPCLogViewer.ini';
     Default_InifileName2 = 'C:\FREX300X\LogProcessServer\AirbagPressureAPCLogViewer.ini';
     Default_InifileName3 = 'C:\EBARA\APC\MATLAB\AirbagPressureAPCLogViewer.ini';
+    
+    
+    % ---------------------------------------------------------
+    % 3. 作業フォルダ (WorkFolder) のパス候補設定
+    % ---------------------------------------------------------
+    % APCのログデータが保存されているルートディレクトリの候補を定義します。
     Default_WorkFolder1 = 'C:\FREX300X\LogProcessServer\MatlabWork\';
     Default_WorkFolder2 = 'C:\FREX300X\LogProcessServer\MatlabWork\';
     Default_WorkFolder3 = 'C:\EBARA\APC\MATLAB\MATLABWORK\';
+    % ---------------------------------------------------------
+    % 4. その他のデフォルトパラメータ設定
+    % ---------------------------------------------------------
     Default_DataFolder = 'Data\';
     Default_TableNo = 1;
    
